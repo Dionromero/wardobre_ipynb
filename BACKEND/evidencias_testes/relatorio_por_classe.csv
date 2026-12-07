@@ -1,28 +1,87 @@
 ﻿experimento,saida,classe,precisao,revocacao,f1_score,suporte_amostras
-80_20_aleatorio,cima,Camiseta Básica,1.0,1.0,1.0,98
-80_20_aleatorio,cima,Camiseta Dry,0.5616,0.5325,0.5467,77
-80_20_aleatorio,cima,Regata Sport,0.4627,0.4921,0.4769,63
-80_20_aleatorio,cima,Camisa Social,1.0,1.0,1.0,25
-80_20_aleatorio,baixo,Jeans Reto,1.0,0.9118,0.9538,34
-80_20_aleatorio,baixo,Calça Social,1.0,1.0,1.0,25
-80_20_aleatorio,baixo,Legging,0.7872,0.5441,0.6435,68
-80_20_aleatorio,baixo,Short Esportivo,0.6667,0.8611,0.7515,72
-80_20_aleatorio,baixo,Short Jeans,0.9552,1.0,0.9771,64
-80_20_aleatorio,casaco,Nada,0.9783,1.0,0.989,180
-80_20_aleatorio,casaco,Moletom Hoodie,0.6087,0.8235,0.7,17
-80_20_aleatorio,casaco,Jaqueta Jeans,0.8571,0.3529,0.5,17
-80_20_aleatorio,casaco,Blazer,1.0,1.0,1.0,25
-80_20_aleatorio,casaco,Jaqueta Sport,1.0,1.0,1.0,24
-80_20_sem_leakage,cima,Camiseta Básica,1.0,1.0,1.0,116
-80_20_sem_leakage,cima,Camiseta Dry,0.5,1.0,0.6667,47
-80_20_sem_leakage,cima,Regata Sport,0.0,0.0,0.0,47
-80_20_sem_leakage,cima,Camisa Social,1.0,1.0,1.0,37
-80_20_sem_leakage,baixo,Jeans Reto,0.8889,1.0,0.9412,32
-80_20_sem_leakage,baixo,Calça Social,1.0,1.0,1.0,37
-80_20_sem_leakage,baixo,Legging,0.6667,0.2564,0.3704,39
-80_20_sem_leakage,baixo,Short Esportivo,0.6329,0.9091,0.7463,55
-80_20_sem_leakage,baixo,Short Jeans,1.0,0.9524,0.9756,84
-80_20_sem_leakage,casaco,Nada,1.0,1.0,1.0,178
-80_20_sem_leakage,casaco,Moletom Hoodie,0.5556,0.5263,0.5405,19
-80_20_sem_leakage,casaco,Jaqueta Jeans,0.3571,0.3846,0.3704,13
-80_20_sem_leakage,casaco,Blazer,1.0,1.0,1.0,37
+80_20_aleatorio,cima,Camiseta Básica,0.7017,0.6818,0.6916,1477
+80_20_aleatorio,cima,Camiseta Oversized,0.8181,0.8273,0.8227,1789
+80_20_aleatorio,cima,Camiseta Dry,0.816,0.8587,0.8368,630
+80_20_aleatorio,cima,Regata Sport,0.4345,0.3387,0.3807,372
+80_20_aleatorio,cima,Camisa Social,0.8376,0.8135,0.8253,1217
+80_20_aleatorio,cima,Suéter,0.9113,0.881,0.8959,2496
+80_20_aleatorio,cima,Top Cropped,0.4136,0.3516,0.3801,347
+80_20_aleatorio,cima,Blusa de Seda,0.4703,0.5598,0.5112,552
+80_20_aleatorio,cima,Camisa Polo,0.8562,0.876,0.866,992
+80_20_aleatorio,cima,Camisa Jeans,0.4477,0.446,0.4468,278
+80_20_aleatorio,cima,Bata Estampada,0.4272,0.4903,0.4565,359
+80_20_aleatorio,cima,Camisa Xadrez,0.6521,0.6894,0.6702,1188
+80_20_aleatorio,cima,Top de Brilho,0.3649,0.3564,0.3606,303
+80_20_aleatorio,baixo,Jeans Reto,0.86,0.834,0.8468,2614
+80_20_aleatorio,baixo,Jeans Rasgado,0.363,0.3507,0.3567,710
+80_20_aleatorio,baixo,Calça Cargo,0.6584,0.746,0.6995,886
+80_20_aleatorio,baixo,Calça Social,0.9345,0.9255,0.93,416
+80_20_aleatorio,baixo,Legging,0.4841,0.5414,0.5112,423
+80_20_aleatorio,baixo,Short Esportivo,0.4393,0.427,0.433,178
+80_20_aleatorio,baixo,Saia Mídi,0.4111,0.499,0.4508,491
+80_20_aleatorio,baixo,Saia Plissada,0.3423,0.4021,0.3698,286
+80_20_aleatorio,baixo,Calça Jogger,0.4347,0.388,0.41,652
+80_20_aleatorio,baixo,Short Jeans,0.3371,0.2744,0.3025,328
+80_20_aleatorio,baixo,Calça de Couro,0.9743,0.9547,0.9644,795
+80_20_aleatorio,baixo,Calça Wide Leg,0.4378,0.4459,0.4418,702
+80_20_aleatorio,baixo,Saia Longa,0.3507,0.37,0.3601,273
+80_20_aleatorio,baixo,Minissaia,0.3695,0.3074,0.3356,488
+80_20_aleatorio,baixo,Bermuda,0.3964,0.4414,0.4177,802
+80_20_aleatorio,baixo,Calça Chino,0.5943,0.5469,0.5696,1417
+80_20_aleatorio,baixo,Calça Grossa,0.4483,0.4583,0.4532,539
+80_20_aleatorio,casaco,Nada,1.0,1.0,1.0,4829
+80_20_aleatorio,casaco,Moletom Hoodie,0.7727,0.7983,0.7853,1388
+80_20_aleatorio,casaco,Jaqueta Jeans,0.4419,0.4508,0.4463,295
+80_20_aleatorio,casaco,Blazer,0.625,0.5743,0.5986,296
+80_20_aleatorio,casaco,Jaqueta Sport,1.0,1.0,1.0,485
+80_20_aleatorio,casaco,Sobretudo,0.7954,0.8097,0.8025,1114
+80_20_aleatorio,casaco,Cardigan,0.5435,0.5645,0.5538,310
+80_20_aleatorio,casaco,Jaqueta Bomber,0.4233,0.4182,0.4207,165
+80_20_aleatorio,casaco,Jaqueta de Couro,0.6957,0.7679,0.73,780
+80_20_aleatorio,casaco,Jaqueta Curta,0.4776,0.2883,0.3596,111
+80_20_aleatorio,casaco,Jaqueta Utilitária,1.0,1.0,1.0,495
+80_20_aleatorio,casaco,Jaqueta de Pelo,0.6783,0.6136,0.6443,986
+80_20_aleatorio,casaco,Trench Coat,0.7087,0.7078,0.7082,746
+80_20_sem_leakage,cima,Camiseta Básica,0.669,0.7215,0.6943,1325
+80_20_sem_leakage,cima,Camiseta Oversized,0.7885,0.8416,0.8142,1635
+80_20_sem_leakage,cima,Camiseta Dry,0.8196,0.9395,0.8755,711
+80_20_sem_leakage,cima,Regata Sport,0.3947,0.2373,0.2964,316
+80_20_sem_leakage,cima,Camisa Social,0.8144,0.8484,0.8311,1412
+80_20_sem_leakage,cima,Suéter,0.9424,0.9053,0.9235,2713
+80_20_sem_leakage,cima,Top Cropped,0.4215,0.2706,0.3296,377
+80_20_sem_leakage,cima,Blusa de Seda,0.4793,0.4713,0.4752,662
+80_20_sem_leakage,cima,Camisa Polo,0.9088,0.8449,0.8757,896
+80_20_sem_leakage,cima,Camisa Jeans,0.404,0.4881,0.442,293
+80_20_sem_leakage,cima,Bata Estampada,0.4047,0.3522,0.3766,247
+80_20_sem_leakage,cima,Camisa Xadrez,0.6171,0.6966,0.6544,1025
+80_20_sem_leakage,cima,Top de Brilho,0.3707,0.2622,0.3071,328
+80_20_sem_leakage,baixo,Jeans Reto,0.8317,0.863,0.8471,2635
+80_20_sem_leakage,baixo,Jeans Rasgado,0.3502,0.3458,0.348,642
+80_20_sem_leakage,baixo,Calça Cargo,0.7218,0.6309,0.6733,913
+80_20_sem_leakage,baixo,Calça Social,0.9132,0.9439,0.9283,535
+80_20_sem_leakage,baixo,Legging,0.5203,0.66,0.5819,447
+80_20_sem_leakage,baixo,Short Esportivo,0.5222,0.3072,0.3868,153
+80_20_sem_leakage,baixo,Saia Mídi,0.4392,0.4249,0.4319,586
+80_20_sem_leakage,baixo,Saia Plissada,0.277,0.4115,0.3311,243
+80_20_sem_leakage,baixo,Calça Jogger,0.4689,0.505,0.4863,701
+80_20_sem_leakage,baixo,Short Jeans,0.24,0.3145,0.2723,248
+80_20_sem_leakage,baixo,Calça de Couro,0.9503,0.9527,0.9515,782
+80_20_sem_leakage,baixo,Calça Wide Leg,0.4545,0.4939,0.4734,820
+80_20_sem_leakage,baixo,Saia Longa,0.3226,0.3349,0.3286,209
+80_20_sem_leakage,baixo,Minissaia,0.4021,0.2199,0.2843,523
+80_20_sem_leakage,baixo,Bermuda,0.387,0.4053,0.396,676
+80_20_sem_leakage,baixo,Calça Chino,0.5619,0.5365,0.5489,1329
+80_20_sem_leakage,baixo,Calça Grossa,0.4015,0.3233,0.3582,498
+80_20_sem_leakage,casaco,Nada,1.0,1.0,1.0,4470
+80_20_sem_leakage,casaco,Moletom Hoodie,0.8061,0.7595,0.7821,1347
+80_20_sem_leakage,casaco,Jaqueta Jeans,0.4824,0.4409,0.4607,279
+80_20_sem_leakage,casaco,Blazer,0.5868,0.6283,0.6068,339
+80_20_sem_leakage,casaco,Jaqueta Sport,1.0,1.0,1.0,595
+80_20_sem_leakage,casaco,Sobretudo,0.8311,0.818,0.8245,1275
+80_20_sem_leakage,casaco,Cardigan,0.5495,0.4098,0.4695,366
+80_20_sem_leakage,casaco,Jaqueta Bomber,0.3478,0.4255,0.3828,94
+80_20_sem_leakage,casaco,Jaqueta de Couro,0.6978,0.7503,0.7231,797
+80_20_sem_leakage,casaco,Jaqueta Curta,0.3793,0.3113,0.342,106
+80_20_sem_leakage,casaco,Jaqueta Utilitária,1.0,1.0,1.0,527
+80_20_sem_leakage,casaco,Jaqueta de Pelo,0.6727,0.7563,0.712,1079
+80_20_sem_leakage,casaco,Trench Coat,0.646,0.6411,0.6436,666

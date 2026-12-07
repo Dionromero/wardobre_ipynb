@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* Paleta: bege de pedra + verdes de floresta. Tipos: Zodiak (títulos) e Switzer (texto). */
+@theme {
+  --color-areia: #e6dfd1;
+  --color-linho: #f2ede3;
+  --color-costura: #cfc5b2;
+  --color-floresta: #2e3b2b;
+  --color-floresta-clara: #435540;
+  --color-salvia: #7f8f6e;
+  --color-broto: #dce0cc;
+  --color-tinta: #22281f;
+  --color-grafite: #5b5e50;
+  --color-tijolo: #8f4434;
+
+  --font-display: "Zodiak", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Switzer", ui-sans-serif, system-ui, sans-serif;
+
+  --animate-balanco: balanco 900ms cubic-bezier(0.25, 1.6, 0.5, 1) both;
+
+  @keyframes balanco {
+    0% { transform: rotate(-5deg); }
+    45% { transform: rotate(2.5deg); }
+    75% { transform: rotate(-1deg); }
+    100% { transform: rotate(0); }
+  }
+}
+
+@layer base {
+  html { background: var(--color-areia); }
+  body { font-feature-settings: "ss01", "tnum"; }
+  ::selection { background: var(--color-floresta); color: var(--color-linho); }
+  :focus-visible { outline: 2px solid var(--color-floresta); outline-offset: 3px; }
+  select option { background: var(--color-linho); color: var(--color-tinta); }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 40px var(--color-linho) inset !important;
+    -webkit-text-fill-color: var(--color-tinta) !important;
+  }
+
+  /* Slider da temperatura no tom da paleta. */
+  input[type="range"] { accent-color: var(--color-floresta); }
+}
+
+@utility scrollbar-fina {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-costura) transparent;
+}
+
+/* Seta própria para os selects (o appearance-none remove a nativa). */
+@utility select-seta {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%232e3b2b' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.25rem center;
+  background-size: 0.7rem;
+  padding-right: 1.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

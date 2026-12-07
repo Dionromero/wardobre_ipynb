@@ -1,7 +1,7 @@
-﻿experimento,saida,n_treino,n_teste,acuracia_exata,precisao_macro,revocacao_macro,f1_macro,precisao_ponderada,revocacao_ponderada,f1_ponderado,adequacao_catalogo,look_completo_valido,loss_treino_final,loss_teste_final
-80_20_aleatorio,cima,1051,263,0.7414,0.7561,0.7561,0.7559,0.7429,0.7414,0.742,1.0,0.9848,0.6429,0.7103
-80_20_aleatorio,baixo,1051,263,0.8327,0.8818,0.8634,0.8652,0.8428,0.8327,0.8283,0.9886,0.9848,0.6429,0.7103
-80_20_aleatorio,casaco,1051,263,0.9468,0.8888,0.8353,0.8378,0.9506,0.9468,0.9408,0.9848,0.9848,0.6429,0.7103
-80_20_sem_leakage,cima,1067,247,0.8097,0.625,0.75,0.6667,0.7146,0.8097,0.7463,1.0,0.9838,0.6649,0.6165
-80_20_sem_leakage,baixo,1067,247,0.8462,0.8377,0.8236,0.8067,0.8512,0.8462,0.8282,0.9838,0.9838,0.6649,0.6165
-80_20_sem_leakage,casaco,1067,247,0.9312,0.7282,0.7277,0.7277,0.932,0.9312,0.9315,1.0,0.9838,0.6649,0.6165
+﻿experimento,saida,n_treino,n_teste,acuracia_exata,precisao_macro,revocacao_macro,f1_macro,precisao_ponderada,revocacao_ponderada,f1_ponderado,adequacao_catalogo,look_completo_valido,profundidade_arvore,folhas_arvore
+80_20_aleatorio,cima,48000,12000,0.7392,0.627,0.6285,0.6265,0.7404,0.7392,0.7391,1.0,1.0,23,325
+80_20_aleatorio,baixo,48000,12000,0.5985,0.5197,0.5243,0.5207,0.6012,0.5985,0.5988,1.0,1.0,24,468
+80_20_aleatorio,casaco,48000,12000,0.8442,0.7048,0.6918,0.6961,0.8429,0.8442,0.843,1.0,1.0,21,194
+80_20_sem_leakage,cima,48060,11940,0.7479,0.6181,0.6061,0.6074,0.7414,0.7479,0.7424,1.0,1.0,24,331
+80_20_sem_leakage,baixo,48060,11940,0.6016,0.5155,0.5102,0.5075,0.6023,0.6016,0.5991,1.0,1.0,24,472
+80_20_sem_leakage,casaco,48060,11940,0.8424,0.6923,0.6878,0.6882,0.8423,0.8424,0.8416,1.0,1.0,21,197
