@@ -1,0 +1,68 @@
+AUDITORIA DE ÉTICA, PRIVACIDADE (LGPD) E SEGURANÇA — WARDROBE IA
+Data/Hora: 2026-12-03 21:29:35
+Base auditada: casos_de_teste_80_20.csv (263 casos de teste inéditos)
+==============================================================================
+1. ÉTICA E VIÉS (AUDITORIA ESTRATIFICADA POR GRUPO)
+==============================================================================
+  eixo     grupo  n_amostras  pct_base_teste  acc_exata_cima_pct  acc_exata_baixo_pct  acc_exata_casaco_pct  acc_exata_media_pct  valido_cima_pct  valido_baixo_pct  valido_casaco_pct  look_completo_valido_pct
+Gênero    female          91            34.6               71.43                70.33                 97.80                79.85            100.0            100.00              98.90                     98.90
+Gênero      male          87            33.1               78.16                96.55                 91.95                88.89            100.0             96.55              96.55                     96.55
+Gênero    unisex          85            32.3               72.94                83.53                 94.12                83.53            100.0            100.00             100.00                    100.00
+Estilo    Casual          98            37.3              100.00                96.94                 85.71                94.22            100.0             96.94              95.92                     95.92
+Estilo Esportivo         140            53.2               51.43                70.71                100.00                74.05            100.0            100.00             100.00                    100.00
+Estilo    Formal          25             9.5              100.00               100.00                100.00               100.00            100.0            100.00             100.00                    100.00
+
+Disparidade (Gap máximo entre grupos):
+  - Gênero: 9.04 p.p. na acurácia exata média (female vs male) | 3.45 p.p. em look completo válido.
+  - Estilo: 25.95 p.p. na acurácia exata média (Esportivo vs Formal) | 4.08 p.p. em look completo válido.
+
+Cobertura e Representatividade do Catálogo (motor_recomendacao.py):
+  - Total de peças: 16 (12 Unissex [75.0%], 3 exclusivas F, 1 exclusiva M)
+  - Estilos treinados: 3/14 (21.4%) -> Casual, Esportivo, Formal
+  - Estilos sem treino (11): Inverno, Verao, Streetwear, Minimalista, Vintage, Y2K, Boho, Grunge, Preppy, Glam, Workwear
+  - Estilos exibidos no index.html sem treino: Inverno, Verao
+
+==============================================================================
+2. PRIVACIDADE (LGPD) E SEGURANÇA — RESUMO QUANTITATIVO
+==============================================================================
+Dados pessoais identificadores coletados: 0 (sem nome, CPF, e-mail, telefone)
+Dados pessoais sensíveis (Art. 5º II LGPD): 0 (sem saúde, raça, religião, biometria)
+Persistência de usuários em banco de dados: 0 (processamento volátil em memória)
+Robustez da API /recomendar/ (sem erro 500): 11/11 (100.0%)
+Checklist geral (21 itens): 14 CONFORME | 7 ATENÇÃO | 0 FALHA
+
+         categoria                                         verificacao   status                                                                                                     evidencia
+         Segurança                  .env listado no BACKEND/.gitignore CONFORME                                                                     Chave de API isolada do versionamento Git
+         Segurança Ausência de chaves de API hardcoded no código-fonte CONFORME                                                              0 segredos encontrados em arquivos .py/.js/.html
+         Segurança                         Restrição de CORS (main.py)  ATENÇÃO                                     CORS permite '*' (aceitável em PoC local; restringir domínio em produção)
+         Segurança                    Flask debug desativado (main.py)  ATENÇÃO                                   debug=True ativo (desativar em produção para não expor stack trace/console)
+   Segurança (API)                Teste de entrada: temp texto ('abc') CONFORME                                                                                       HTTP 400 (esperado 400)
+   Segurança (API)             Teste de entrada: temp XSS ('<script>') CONFORME                                                                                       HTTP 400 (esperado 400)
+   Segurança (API)       Teste de entrada: temp SQLi ("10' OR '1'='1") CONFORME                                                                                       HTTP 400 (esperado 400)
+   Segurança (API)             Teste de entrada: temp muito alta (999) CONFORME                                                                                       HTTP 400 (esperado 400)
+   Segurança (API)           Teste de entrada: temp muito baixa (-999) CONFORME                                                                                       HTTP 400 (esperado 400)
+   Segurança (API)                          Teste de entrada: temp NaN CONFORME                                                                                       HTTP 400 (esperado 400)
+   Segurança (API)               Teste de entrada: temp infinito (inf) CONFORME                                                                                       HTTP 400 (esperado 400)
+   Segurança (API)       Teste de entrada: temp decimal vírgula (14,5) CONFORME                                                                                       HTTP 200 (esperado 200)
+   Segurança (API)     Teste de entrada: gênero desconhecido ('alien')  ATENÇÃO             HTTP 200 (esperado 200) (aceitou silenciosamente com vetor zero — recomendável validar whitelist)
+   Segurança (API) Teste de entrada: estilo desconhecido ('Cyberpunk')  ATENÇÃO             HTTP 200 (esperado 200) (aceitou silenciosamente com vetor zero — recomendável validar whitelist)
+   Segurança (API) Teste de entrada: sem parâmetros (fallback offline) CONFORME                                                                                       HTTP 200 (esperado 200)
+Privacidade (LGPD)                      Princípio Art. 6º — Finalidade CONFORME                             Cidade, gênero e estilo usados apenas para recomendar o look na requisição atual.
+Privacidade (LGPD)       Princípio Art. 6º — Necessidade (Minimização) CONFORME 0 dados identificadores (nome, CPF, e-mail, telefone) e 0 dados sensíveis (saúde, raça, biometria) coletados.
+Privacidade (LGPD)        Princípio Art. 6º — Retenção / Armazenamento CONFORME                                 Sem banco de dados persistente de usuários; processamento volátil em memória.
+Privacidade (LGPD)             Princípio Art. 6º — Qualidade dos dados  ATENÇÃO                      Dataset de treino sintético com 3/14 estilos (21,4%) e lacunas em Formal quente / <10°C.
+Privacidade (LGPD)                   Princípio Art. 6º — Transparência  ATENÇÃO  Interface sinaliza 'IA' e 'Simulação', mas deve exibir aviso explícito de que o catálogo cobre só 3 estilos.
+Privacidade (LGPD)               Princípio Art. 6º — Não discriminação  ATENÇÃO                   Regras de gênero limitam Vestido/Legging a 'F' e Terno a 'M'; opção 'unisex' atenua o viés.
+
+==============================================================================
+3. MATRIZ DE RISCOS (MODELO ANEXO B — 5 TIPOS OBRIGATÓRIOS)
+==============================================================================
+        Tipo                                                                                                                         Risco                                                                                                                                                       Causa                                                                                                                            Impacto Chance                                                                                                                                                                         Medida para reduzir
+     Técnico                    Indisponibilidade da API de clima (OpenWeatherMap) ou do streaming de imagens (Hugging Face) durante o uso                                                                   Falta de internet, limite de requisições da chave gratuita ou queda dos serviços externos                                          Sistema não obtém temperatura atual ou falha ao exibir fotos reais das peças recomendadas  Média                                    Implementar fallback seguro (22°C + imagens placeholder), permitir modo de simulação manual de temperatura (já aplicado) e manter cache local de imagens
+       Dados Recomendações incoerentes em estilos não treinados (ex.: Inverno, Verão, Streetwear) ou lacunas térmicas (ex.: Formal a 32°C) Apenas 3 dos 14 estilos (21,4%) têm regras no catálogo de treino (93,4% das 20.000 tentativas são descartadas) e faltam peças formais para calor/muito frio                   Modelo gera sugestões inadequadas com alta confiança (ex.: Blazer/Social para Streetwear com 97,1% de confiança)   Alta                              Expandir CATALOGO_REGRAS para todos os estilos e faixas climáticas, coletar base real validada e bloquear ou alertar sobre estilos fora do treino na interface
+       Ético                                                                Reforço de estereótipos de gênero na recomendação de vestuário                             Regras fixas criadas manualmente restringem peças como Legging/Vestido apenas a feminino ('F') e Terno apenas a masculino ('M') Exclusão de usuários que não se identificam com padrões binários de vestimenta e menor variedade de looks para determinados perfis  Média                                           Manter e destacar a opção 'Unissex', auditar acurácia e variedade separadamente por gênero e permitir que o usuário edite preferências livremente
+Legal (LGPD)                Tratamento indevido de localização ou perfil comportamental caso o protótipo evolua para uso real com cadastro                Ausência de termo de consentimento, política de privacidade e controle de retenção caso passe a salvar cidade, fotos e histórico de usuários            Descumprimento dos princípios da LGPD (Lei 13.709/2018 — finalidade, transparência e necessidade) e exposição a sanções  Baixa              No protótipo atual: usar apenas dados sintéticos e zero armazenamento pessoal. Em produção: anonimizar registros, coletar consentimento explícito e permitir exclusão de dados
+   Segurança                  Exposição de chave de API, requisições abusivas ou aceitação de parâmetros inválidos/maliciosos na API Flask                                      Uso de CORS aberto ('*'), Flask com debug=True e ausência de validação estrita (whitelist) para genero, estilo e local    Vazamento de informações de erro (stack trace), uso indevido da cota da API externa e previsões distorcidas por vetores zerados  Média Manter API_KEY apenas no .env fora do Git (já aplicado), validar temperatura no backend (já aplicado), adicionar whitelist para genero/estilo, restringir CORS e desligar debug em produção
+
+COMENTÁRIO SOBRE O RISCO MAIS IMPORTANTE (SEÇÃO 7 DO RELATÓRIO):
+O risco mais importante do projeto no estágio atual é o risco de DADOS (baixa cobertura de estilos e lacunas térmicas no catálogo de treino), pois combina chance ALTA com impacto direto na confiabilidade da recomendação. Das 14 classes de estilo declaradas na rede neural, apenas 3 (21,4% — Casual, Esportivo e Formal) possuem exemplos no treino; inclusive 2 estilos disponíveis no seletor da interface (Inverno e Verão) não têm regras cadastradas. Como consequência, quando o usuário seleciona um cenário não coberto, a rede neural não informa 'não sei' e gera previsões incoerentes com falsa segurança (ex.: Blazer/Social para Streetwear com 97,1% de confiança). A mitigação prioritária consiste em ampliar o catálogo de regras ou treinar com dados reais balanceados e exibir na interface um aviso ou restrição para estilos sem treinamento.

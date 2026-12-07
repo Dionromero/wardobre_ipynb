@@ -1,0 +1,28 @@
+﻿experimento,saida,classe,precisao,revocacao,f1_score,suporte_amostras
+80_20_aleatorio,cima,Camiseta Básica,1.0,1.0,1.0,98
+80_20_aleatorio,cima,Camiseta Dry,0.5616,0.5325,0.5467,77
+80_20_aleatorio,cima,Regata Sport,0.4627,0.4921,0.4769,63
+80_20_aleatorio,cima,Camisa Social,1.0,1.0,1.0,25
+80_20_aleatorio,baixo,Jeans Reto,1.0,0.9118,0.9538,34
+80_20_aleatorio,baixo,Calça Social,1.0,1.0,1.0,25
+80_20_aleatorio,baixo,Legging,0.7872,0.5441,0.6435,68
+80_20_aleatorio,baixo,Short Esportivo,0.6667,0.8611,0.7515,72
+80_20_aleatorio,baixo,Short Jeans,0.9552,1.0,0.9771,64
+80_20_aleatorio,casaco,Nada,0.9783,1.0,0.989,180
+80_20_aleatorio,casaco,Moletom Hoodie,0.6087,0.8235,0.7,17
+80_20_aleatorio,casaco,Jaqueta Jeans,0.8571,0.3529,0.5,17
+80_20_aleatorio,casaco,Blazer,1.0,1.0,1.0,25
+80_20_aleatorio,casaco,Jaqueta Sport,1.0,1.0,1.0,24
+80_20_sem_leakage,cima,Camiseta Básica,1.0,1.0,1.0,116
+80_20_sem_leakage,cima,Camiseta Dry,0.5,1.0,0.6667,47
+80_20_sem_leakage,cima,Regata Sport,0.0,0.0,0.0,47
+80_20_sem_leakage,cima,Camisa Social,1.0,1.0,1.0,37
+80_20_sem_leakage,baixo,Jeans Reto,0.8889,1.0,0.9412,32
+80_20_sem_leakage,baixo,Calça Social,1.0,1.0,1.0,37
+80_20_sem_leakage,baixo,Legging,0.6667,0.2564,0.3704,39
+80_20_sem_leakage,baixo,Short Esportivo,0.6329,0.9091,0.7463,55
+80_20_sem_leakage,baixo,Short Jeans,1.0,0.9524,0.9756,84
+80_20_sem_leakage,casaco,Nada,1.0,1.0,1.0,178
+80_20_sem_leakage,casaco,Moletom Hoodie,0.5556,0.5263,0.5405,19
+80_20_sem_leakage,casaco,Jaqueta Jeans,0.3571,0.3846,0.3704,13
+80_20_sem_leakage,casaco,Blazer,1.0,1.0,1.0,37

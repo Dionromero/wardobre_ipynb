@@ -1,0 +1,128 @@
+RELATÓRIO DE AVALIAÇÃO — WARDROBE IA (NeuralStylist)
+Data/Hora da execução: 2026-12-03 21:19:04
+Seed: 42 | Épocas: 150 | Learning Rate (Adam): 0.005 | Split: 80% treino / 20% teste
+Tentativas geradas: 20000 | Registros válidos aproveitados: 1314 (6.6%)
+Combinações únicas (temp, gênero, estilo): 140
+Estilos presentes no treino (3/14): Casual, Esportivo, Formal
+Total de parâmetros da rede NeuralStylist: 8,299 (treináveis: 8,299)
+
+NOTA IMPORTANTE SOBRE ACURÁCIA EXATA vs. ADEQUAÇÃO AO CATÁLOGO:
+Quando uma combinação possui 2+ peças válidas (ex.: Casual a 12°C aceita Moletom Hoodie ou Jaqueta Jeans),
+train_brain.py sorteia uma aleatoriamente (50%/50%). Logo, a acurácia exata contra o rótulo sorteado
+penaliza escolhas igualmente corretas. Por isso reportamos ambas as métricas.
+
+========================================================================
+EXPERIMENTO 1 — DIVISÃO 80/20 ALEATÓRIA (train_test_split)
+Treino: 1051 | Teste: 263
+========================================================================
+
+--- Saída: CIMA ---
+Acurácia Exata: 74.14% | Adequação ao Catálogo (peça válida): 100.00%
+                 precision    recall  f1-score   support
+
+Camiseta Básica     1.0000    1.0000    1.0000        98
+   Camiseta Dry     0.5616    0.5325    0.5467        77
+   Regata Sport     0.4627    0.4921    0.4769        63
+  Camisa Social     1.0000    1.0000    1.0000        25
+
+       accuracy                         0.7414       263
+      macro avg     0.7561    0.7561    0.7559       263
+   weighted avg     0.7429    0.7414    0.7420       263
+
+
+--- Saída: BAIXO ---
+Acurácia Exata: 83.27% | Adequação ao Catálogo (peça válida): 98.86%
+                 precision    recall  f1-score   support
+
+     Jeans Reto     1.0000    0.9118    0.9538        34
+   Calça Social     1.0000    1.0000    1.0000        25
+        Legging     0.7872    0.5441    0.6435        68
+Short Esportivo     0.6667    0.8611    0.7515        72
+    Short Jeans     0.9552    1.0000    0.9771        64
+
+       accuracy                         0.8327       263
+      macro avg     0.8818    0.8634    0.8652       263
+   weighted avg     0.8428    0.8327    0.8283       263
+
+
+--- Saída: CASACO ---
+Acurácia Exata: 94.68% | Adequação ao Catálogo (peça válida): 98.48%
+                precision    recall  f1-score   support
+
+          Nada     0.9783    1.0000    0.9890       180
+Moletom Hoodie     0.6087    0.8235    0.7000        17
+ Jaqueta Jeans     0.8571    0.3529    0.5000        17
+        Blazer     1.0000    1.0000    1.0000        25
+ Jaqueta Sport     1.0000    1.0000    1.0000        24
+
+      accuracy                         0.9468       263
+     macro avg     0.8888    0.8353    0.8378       263
+  weighted avg     0.9506    0.9468    0.9408       263
+
+Look completo válido (3 peças simultâneas permitidas): 98.48%
+Loss final — Treino: 0.6429 | Teste: 0.7103
+
+========================================================================
+EXPERIMENTO 2 — DIVISÃO 80/20 SEM DATA LEAKAGE (GroupShuffleSplit por cenário inédito)
+Treino: 1067 | Teste: 247
+========================================================================
+
+--- Saída: CIMA ---
+Acurácia Exata: 80.97% | Adequação ao Catálogo (peça válida): 100.00%
+                 precision    recall  f1-score   support
+
+Camiseta Básica     1.0000    1.0000    1.0000       116
+   Camiseta Dry     0.5000    1.0000    0.6667        47
+   Regata Sport     0.0000    0.0000    0.0000        47
+  Camisa Social     1.0000    1.0000    1.0000        37
+
+       accuracy                         0.8097       247
+      macro avg     0.6250    0.7500    0.6667       247
+   weighted avg     0.7146    0.8097    0.7463       247
+
+
+--- Saída: BAIXO ---
+Acurácia Exata: 84.62% | Adequação ao Catálogo (peça válida): 98.38%
+                 precision    recall  f1-score   support
+
+     Jeans Reto     0.8889    1.0000    0.9412        32
+   Calça Social     1.0000    1.0000    1.0000        37
+        Legging     0.6667    0.2564    0.3704        39
+Short Esportivo     0.6329    0.9091    0.7463        55
+    Short Jeans     1.0000    0.9524    0.9756        84
+
+       accuracy                         0.8462       247
+      macro avg     0.8377    0.8236    0.8067       247
+   weighted avg     0.8512    0.8462    0.8282       247
+
+
+--- Saída: CASACO ---
+Acurácia Exata: 93.12% | Adequação ao Catálogo (peça válida): 100.00%
+                precision    recall  f1-score   support
+
+          Nada     1.0000    1.0000    1.0000       178
+Moletom Hoodie     0.5556    0.5263    0.5405        19
+ Jaqueta Jeans     0.3571    0.3846    0.3704        13
+        Blazer     1.0000    1.0000    1.0000        37
+
+      accuracy                         0.9312       247
+     macro avg     0.7282    0.7277    0.7277       247
+  weighted avg     0.9320    0.9312    0.9315       247
+
+Look completo válido (3 peças simultâneas permitidas): 98.38%
+Loss final — Treino: 0.6649 | Teste: 0.6165
+
+========================================================================
+EXPERIMENTO 3 — CASOS FORA DO TREINO / LIMITAÇÕES (Aula 09)
+========================================================================
+ temperatura genero     estilo                                             tipo_limitacao       prev_cima  conf_cima_pct   prev_baixo  conf_baixo_pct    prev_casaco  conf_casaco_pct
+          32   male     Formal     Lacuna no treino (Calça Social sem regra de calor 'Q')   Camisa Social           69.3  Short Jeans            57.2           Nada            100.0
+          32 female     Formal    Lacuna no treino (Formal feminino sem baixo para calor)   Camisa Social           81.2  Short Jeans            61.6           Nada            100.0
+          10   male    Inverno Grupo esquecido (estilo no HTML, mas sem regras no treino)   Camisa Social           43.6   Jeans Reto            52.4         Blazer             59.5
+          28 female      Verao Grupo esquecido (estilo no HTML, mas sem regras no treino) Camiseta Básica           75.4  Short Jeans            97.3           Nada            100.0
+          18 unisex Streetwear Grupo esquecido (estilo em brain.py, sem regras no treino)   Camisa Social           83.9 Calça Social            78.2         Blazer             97.1
+          20 female        Y2K Grupo esquecido (estilo em brain.py, sem regras no treino) Camiseta Básica           99.3  Short Jeans            77.6           Nada            100.0
+         -15   male     Casual              Mundo diferente (extrapolação abaixo de -5°C) Camiseta Básica          100.0   Jeans Reto           100.0 Moletom Hoodie             67.5
+          45 female     Casual               Mundo diferente (extrapolação acima de 35°C) Camiseta Básica          100.0  Short Jeans           100.0           Nada            100.0
+           5   male  Esportivo         Lacuna no treino (Esportivo sem regra 'MF' < 10°C)    Regata Sport           65.1      Legging            99.9  Jaqueta Sport            100.0
+           2   male     Formal            Lacuna no treino (Formal sem regra 'MF' < 10°C)   Camisa Social          100.0 Calça Social            99.2         Blazer             98.9

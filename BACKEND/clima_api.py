@@ -4,18 +4,53 @@ import numpy as np
 import os
 from dotenv import load_dotenv
 
-load_dotenv()
+env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+load_dotenv(env_path)
 API_KEY = os.getenv("API_KEY")
-if not API_KEY:
-    raise ValueError("API_KEY não encontrada nas variáveis de ambiente")
 
 def obter_dados_clima(local="Curitiba"):
-    url = "http://api.weatherapi.com/v1/forecast.json"
+    if not API_KEY:
+        return None
+    url_current = "https://api.openweathermap.org/data/2.5/weather"
+    url_forecast = "https://api.openweathermap.org/data/2.5/forecast"
+    params = {"appid": API_KEY, "q": local, "units": "metric", "lang": "pt_br"}
     try:
-        r = requests.get(url, params={"key": API_KEY, "q": local, "lang": "pt", "days": 1}, timeout=3)
-        r.raise_for_status()
-        return r.json()
-    except:
+        r_curr = requests.get(url_current, params=params, timeout=5)
+        r_curr.raise_for_status()
+        curr = r_curr.json()
+
+        r_fore = requests.get(url_forecast, params={**params, "cnt": 8}, timeout=5)
+        r_fore.raise_for_status()
+        fore = r_fore.json()
+
+        horas = []
+        for item in fore.get("list", []):
+            cond = item["weather"][0]["description"].capitalize() if item.get("weather") else ""
+            horas.append({
+                "time": item["dt_txt"][:16],
+                "temp_c": item["main"]["temp"],
+                "humidity": item["main"]["humidity"],
+                "chance_of_rain": int(round(item.get("pop", 0) * 100)),
+                "wind_kph": round(item.get("wind", {}).get("speed", 0) * 3.6, 1),
+                "condition": {"text": cond}
+            })
+
+        cond_atual = curr["weather"][0]["description"].capitalize() if curr.get("weather") else ""
+        return {
+            "location": {"name": curr.get("name", local)},
+            "current": {
+                "temp_c": curr["main"]["temp"],
+                "humidity": curr["main"]["humidity"],
+                "wind_kph": round(curr.get("wind", {}).get("speed", 0) * 3.6, 1),
+                "condition": {"text": cond_atual}
+            },
+            "forecast": {
+                "forecastday": [
+                    {"hour": horas}
+                ]
+            }
+        }
+    except Exception:
         return None
 
 def processar_dados_para_tabela(dados):
