@@ -8,3 +8,6 @@ pandas
 requests
 gunicorn
 python-dotenv
+datasets
+scikit-learn
+matplotlib

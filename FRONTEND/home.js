@@ -3,6 +3,21 @@ const generoSelect = document.getElementById("generoSelect");
 const estiloSelect = document.getElementById("estiloSelect");
 const infoClimaTexto = document.getElementById("infoClimaTexto");
 
+// Elementos da Simulação de Temperatura
+const secaoSimulacao = document.getElementById("secaoSimulacao");
+const toggleSimulacao = document.getElementById("toggleSimulacao");
+const controlesSimulacao = document.getElementById("controlesSimulacao");
+const statusSimulacaoBadge = document.getElementById("statusSimulacaoBadge");
+const presetTempSelect = document.getElementById("presetTempSelect");
+const tempSlider = document.getElementById("tempSlider");
+const tempInput = document.getElementById("tempInput");
+const tempSimuladaBadge = document.getElementById("tempSimuladaBadge");
+const sidebarClimaLabel = document.getElementById("sidebarClimaLabel");
+const sidebarStatusDot = document.getElementById("sidebarStatusDot");
+
+let climaRealCache = null;
+const PRESETS_TEMPERATURA = new Set(["5", "12", "18", "25", "32"]);
+
 // Elementos da Toggle
 const btnToggle = document.getElementById("btnToggleClima");
 const containerTabela = document.getElementById("containerTabela");
@@ -34,7 +49,7 @@ const parts = {
     casaco: { txt: document.getElementById("itemCasaco"), img: document.getElementById("imgCasaco") }
 };
 
-const BASE_URL = "https://wardobre-ipynb.onrender.com"; 
+const BASE_URL = "http://127.0.0.1:5000";
 
 function obterIconeClima(textoCondicao) {
     if (!textoCondicao) return "☁️";
@@ -46,30 +61,179 @@ function obterIconeClima(textoCondicao) {
     return "🌥️"; 
 }
 
+function obterInfoFaixaTemperatura(temp) {
+    if (temp < 10) return { label: "Muito Frio", icone: "❄️", corTexto: "text-cyan-300" };
+    if (temp < 15) return { label: "Frio", icone: "🧥", corTexto: "text-blue-300" };
+    if (temp < 22) return { label: "Ameno", icone: "⛅", corTexto: "text-emerald-300" };
+    if (temp < 30) return { label: "Quente", icone: "☀️", corTexto: "text-amber-300" };
+    return { label: "Calor Intenso", icone: "🔥", corTexto: "text-orange-400" };
+}
+
+function renderizarSidebarClimaReal(dados) {
+    if (sidebarClimaLabel) {
+        sidebarClimaLabel.innerText = "Localização Atual";
+        sidebarClimaLabel.className = "text-[10px] font-bold text-blue-400 tracking-[0.2em] uppercase mb-1";
+    }
+    if (sidebarStatusDot) {
+        sidebarStatusDot.className = "w-2 h-2 rounded-full bg-green-500 animate-pulse";
+    }
+    if (!dados || !dados.current) {
+        const condEl = document.getElementById("condicaoDestaque");
+        if (condEl && condEl.innerText.includes("(Simulado)")) {
+            document.getElementById("tempDestaque").innerText = "--";
+            condEl.innerText = "Clima indisponível";
+            const iconEl = document.getElementById("iconDestaque");
+            if (iconEl) iconEl.innerText = "☁️";
+            document.getElementById("detalheUmid").innerText = "--%";
+            document.getElementById("detalheChuvaHero").innerText = "--%";
+        }
+        return;
+    }
+
+    document.getElementById("tempDestaque").innerText = Math.round(dados.current.temp_c);
+    document.getElementById("condicaoDestaque").innerText = dados.current.condition.text;
+    document.getElementById("detalheUmid").innerText = `${dados.current.humidity}%`;
+
+    const iconHero = obterIconeClima(dados.current.condition.text);
+    const iconEl = document.getElementById("iconDestaque");
+    if (iconEl) iconEl.innerText = iconHero;
+
+    let chuva = 0;
+    if (dados.forecast && dados.forecast.forecastday[0]?.hour?.length) {
+        chuva = dados.forecast.forecastday[0].hour[0].chance_of_rain;
+    }
+    document.getElementById("detalheChuvaHero").innerText = `${chuva}%`;
+}
+
+function renderizarSidebarSimulada(temp) {
+    const faixa = obterInfoFaixaTemperatura(temp);
+    if (sidebarClimaLabel) {
+        sidebarClimaLabel.innerText = "Modo Simulação";
+        sidebarClimaLabel.className = "text-[10px] font-bold text-amber-400 tracking-[0.2em] uppercase mb-1";
+    }
+    if (sidebarStatusDot) {
+        sidebarStatusDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+    }
+    document.getElementById("tempDestaque").innerText = Math.round(temp);
+    document.getElementById("condicaoDestaque").innerText = `${faixa.label} (Simulado)`;
+    const iconEl = document.getElementById("iconDestaque");
+    if (iconEl) iconEl.innerText = faixa.icone;
+    document.getElementById("detalheUmid").innerText = "—";
+    document.getElementById("detalheChuvaHero").innerText = "—";
+}
+
+function sincronizarUISimulacao() {
+    if (!toggleSimulacao || !tempSlider || !tempInput) return;
+
+    const ativo = toggleSimulacao.checked;
+    const temp = Math.max(-5, Math.min(35, Math.round(Number(tempSlider.value) || 0)));
+    tempSlider.value = temp;
+    tempInput.value = temp;
+
+    const faixa = obterInfoFaixaTemperatura(temp);
+    if (tempSimuladaBadge) {
+        tempSimuladaBadge.innerText = `${faixa.icone} ${faixa.label}`;
+        tempSimuladaBadge.className = `text-[10px] font-bold ${faixa.corTexto}`;
+    }
+
+    if (presetTempSelect) {
+        if (!ativo) {
+            presetTempSelect.value = "real";
+        } else if (PRESETS_TEMPERATURA.has(String(temp))) {
+            presetTempSelect.value = String(temp);
+        } else {
+            presetTempSelect.value = "custom";
+        }
+    }
+
+    if (statusSimulacaoBadge) {
+        if (ativo) {
+            statusSimulacaoBadge.innerText = `Simulando ${temp}°C`;
+            statusSimulacaoBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40";
+        } else {
+            statusSimulacaoBadge.innerText = "Clima Real";
+            statusSimulacaoBadge.className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        }
+    }
+
+    if (secaoSimulacao) {
+        secaoSimulacao.classList.toggle("border-amber-400/40", ativo);
+        secaoSimulacao.classList.toggle("border-white/10", !ativo);
+    }
+
+    if (controlesSimulacao) {
+        controlesSimulacao.classList.toggle("opacity-100", ativo);
+        controlesSimulacao.classList.toggle("opacity-60", !ativo);
+    }
+
+    if (ativo) {
+        renderizarSidebarSimulada(temp);
+    } else if (climaRealCache) {
+        renderizarSidebarClimaReal(climaRealCache);
+    } else {
+        renderizarSidebarClimaReal(null);
+    }
+}
+
+if (toggleSimulacao) {
+    toggleSimulacao.addEventListener("change", () => {
+        sincronizarUISimulacao();
+    });
+}
+
+if (presetTempSelect) {
+    presetTempSelect.addEventListener("change", () => {
+        const val = presetTempSelect.value;
+        if (val === "real") {
+            toggleSimulacao.checked = false;
+        } else {
+            toggleSimulacao.checked = true;
+            if (val !== "custom") {
+                tempSlider.value = val;
+                tempInput.value = val;
+            }
+        }
+        sincronizarUISimulacao();
+    });
+}
+
+if (tempSlider) {
+    tempSlider.addEventListener("input", () => {
+        toggleSimulacao.checked = true;
+        tempInput.value = tempSlider.value;
+        sincronizarUISimulacao();
+    });
+}
+
+if (tempInput) {
+    tempInput.addEventListener("input", () => {
+        if (tempInput.value === "" || tempInput.value === "-") return;
+        const num = Number(tempInput.value);
+        if (Number.isNaN(num)) return;
+        toggleSimulacao.checked = true;
+        const clamped = Math.max(-5, Math.min(35, num));
+        tempSlider.value = clamped;
+        sincronizarUISimulacao();
+    });
+    tempInput.addEventListener("blur", () => {
+        sincronizarUISimulacao();
+    });
+}
+
 async function carregarClima() {
     try {
-        const response = await fetch(`${BASE_URL}/api/clima`); 
+        const response = await fetch(`${BASE_URL}/api/clima/`); 
         if (!response.ok) return;
         const dados = await response.json();
+        climaRealCache = dados;
         
         const hoje = new Date();
         const opcoesData = { day: 'numeric', month: 'short' };
         const elData = document.getElementById("dataHoje");
         if(elData) elData.innerText = hoje.toLocaleDateString('pt-BR', opcoesData).replace('.', '');
 
-    
-        if(dados && dados.current) {
-            document.getElementById("tempDestaque").innerText = Math.round(dados.current.temp_c);
-            document.getElementById("condicaoDestaque").innerText = dados.current.condition.text;
-            document.getElementById("detalheUmid").innerText = `${dados.current.humidity}%`;
-             
-            const iconHero = obterIconeClima(dados.current.condition.text);
-            const iconEl = document.getElementById("iconDestaque");
-            if(iconEl) iconEl.innerText = iconHero;
-
-            let chuva = 0;
-            if(dados.forecast) chuva = dados.forecast.forecastday[0].hour[0].chance_of_rain;
-            document.getElementById("detalheChuvaHero").innerText = `${chuva}%`;
+        if (!toggleSimulacao || !toggleSimulacao.checked) {
+            renderizarSidebarClimaReal(dados);
         }
 
   
@@ -77,8 +241,9 @@ async function carregarClima() {
         if(tabelaEl && dados.forecast) {
             const tabelaBody = tabelaEl.getElementsByTagName("tbody")[0];
             tabelaBody.innerHTML = "";
-            dados.forecast.forecastday[0].hour.forEach((item, index) => {
-                if (index % 3 === 0) { // A cada 3h para ficar mais compacto
+            const horas = dados.forecast.forecastday[0].hour;
+            horas.forEach((item, index) => {
+                if (horas.length <= 10 || index % 3 === 0) { // A cada 3h para ficar mais compacto
                     const row = tabelaBody.insertRow();
                     row.className = "hover:bg-white/5 transition-colors border-b border-slate-800/50";
                     
@@ -111,8 +276,22 @@ btn.addEventListener("click", async () => {
     btn.disabled = true;
 
     try {
-        const resp = await fetch(`${BASE_URL}/recomendar?genero=${genero}&local=Curitiba&estilo=${estilo}`);
+        const params = new URLSearchParams({
+            genero,
+            local: "Curitiba",
+            estilo
+        });
+        const simulacaoAtiva = toggleSimulacao && toggleSimulacao.checked;
+        if (simulacaoAtiva && tempSlider) {
+            params.set("temp", String(tempSlider.value));
+        }
+
+        const resp = await fetch(`${BASE_URL}/recomendar/?${params.toString()}`);
         const data = await resp.json();
+        if (!resp.ok) {
+            alert(data.message || "Erro ao consultar recomendação.");
+            return;
+        }
 
         const updatePart = (partKey, textVal, imgUrl) => {
             const el = parts[partKey];
@@ -145,10 +324,15 @@ btn.addEventListener("click", async () => {
         updatePart("casaco", casacoVal, data.imagens?.casaco);
 
         if(infoClimaTexto) {
-            infoClimaTexto.innerText = `Look ideal para ${data.temperatura}°C (${data.categoria_clima})`;
+            const prefixo = data.simulado ? "SIMULAÇÃO · " : "";
+            infoClimaTexto.innerText = `${prefixo}Look ideal para ${data.temperatura}°C (${data.categoria_clima})`;
+            infoClimaTexto.classList.toggle("text-amber-300", Boolean(data.simulado));
+            infoClimaTexto.classList.toggle("text-slate-500", !data.simulado);
         }
         
-        await carregarClima();
+        if (!simulacaoAtiva) {
+            await carregarClima();
+        }
 
     } catch (err) { 
         console.error(err);
@@ -159,4 +343,7 @@ btn.addEventListener("click", async () => {
     }
 });
 
-window.onload = carregarClima;
+window.onload = () => {
+    sincronizarUISimulacao();
+    carregarClima();
+};

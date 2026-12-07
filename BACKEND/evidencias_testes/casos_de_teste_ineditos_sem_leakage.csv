@@ -1,0 +1,248 @@
+﻿id_teste,temperatura,clima_regra,genero,estilo,real_cima,prev_cima,conf_cima_pct,acerto_exato_cima,valido_cima,validos_cima,real_baixo,prev_baixo,conf_baixo_pct,acerto_exato_baixo,valido_baixo,validos_baixo,real_casaco,prev_casaco,conf_casaco_pct,acerto_exato_casaco,valido_casaco,validos_casaco,look_completo_valido
+1,16,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+2,22,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,60.2,True,True,Short Jeans,Nada,Nada,61.7,True,True,Nada,True
+3,22,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,60.2,True,True,Short Jeans,Nada,Nada,61.7,True,True,Nada,True
+4,16,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Moletom Hoodie,Moletom Hoodie,55.0,True,True,Jaqueta Jeans | Moletom Hoodie,True
+5,35,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+6,23,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,50.2,True,True,Camiseta Dry | Regata Sport,Legging,Legging,59.7,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+7,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Jaqueta Jeans,Jaqueta Jeans,53.9,True,True,Jaqueta Jeans | Moletom Hoodie,True
+8,16,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Moletom Hoodie,Moletom Hoodie,55.0,True,True,Jaqueta Jeans | Moletom Hoodie,True
+9,15,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+10,34,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+11,17,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Jaqueta Jeans,Moletom Hoodie,50.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+12,24,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,53.0,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,56.0,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+13,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+14,24,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,53.0,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,56.0,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+15,30,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,54.8,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,53.4,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+16,26,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,52.1,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,54.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+17,26,Q,female,Esportivo,Regata Sport,Camiseta Dry,52.1,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,54.0,True,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+18,18,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+19,16,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Moletom Hoodie,Moletom Hoodie,55.0,True,True,Jaqueta Jeans | Moletom Hoodie,True
+20,30,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+21,32,Q,male,Esportivo,Regata Sport,Camiseta Dry,51.7,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+22,25,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+23,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+24,16,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+25,30,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+26,18,N,unisex,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+27,30,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+28,16,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+29,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+30,32,Q,male,Esportivo,Regata Sport,Camiseta Dry,51.7,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+31,23,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,50.2,False,True,Camiseta Dry | Regata Sport,Legging,Legging,59.7,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+32,23,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,97.9,True,True,Short Jeans,Nada,Nada,97.9,True,True,Nada,True
+33,22,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,60.2,True,True,Short Jeans,Nada,Nada,61.7,True,True,Nada,True
+34,24,Q,female,Esportivo,Regata Sport,Camiseta Dry,53.0,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,56.0,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+35,23,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,50.2,True,True,Camiseta Dry | Regata Sport,Legging,Legging,59.7,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+36,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Moletom Hoodie,Jaqueta Jeans,53.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+37,28,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+38,25,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+39,22,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,60.2,True,True,Short Jeans,Nada,Nada,61.7,True,True,Nada,True
+40,32,Q,male,Esportivo,Camiseta Dry,Camiseta Dry,51.7,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+41,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Jaqueta Jeans,Jaqueta Jeans,53.9,True,True,Jaqueta Jeans | Moletom Hoodie,True
+42,26,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,52.1,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,54.0,True,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+43,26,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,52.1,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,54.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+44,20,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+45,17,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Jaqueta Jeans,Moletom Hoodie,50.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+46,18,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+47,25,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+48,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Jaqueta Jeans,Jaqueta Jeans,53.9,True,True,Jaqueta Jeans | Moletom Hoodie,True
+49,23,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,97.9,True,True,Short Jeans,Nada,Nada,97.9,True,True,Nada,True
+50,20,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+51,24,Q,female,Esportivo,Regata Sport,Camiseta Dry,53.0,False,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,56.0,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+52,31,Q,male,Esportivo,Regata Sport,Camiseta Dry,51.1,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+53,16,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Moletom Hoodie,Moletom Hoodie,55.0,True,True,Jaqueta Jeans | Moletom Hoodie,True
+54,33,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,56.0,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,59.0,True,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+55,19,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+56,24,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,53.0,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,56.0,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+57,18,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+58,20,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+59,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Moletom Hoodie,Jaqueta Jeans,53.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+60,25,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+61,23,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,50.2,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Legging,59.7,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+62,33,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,56.0,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,59.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+63,23,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,50.2,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Legging,59.7,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+64,26,Q,female,Esportivo,Regata Sport,Camiseta Dry,52.1,False,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,54.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+65,16,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Moletom Hoodie,Moletom Hoodie,55.0,True,True,Jaqueta Jeans | Moletom Hoodie,True
+66,34,Q,male,Esportivo,Regata Sport,Camiseta Dry,52.9,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+67,35,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+68,34,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+69,31,Q,male,Esportivo,Camiseta Dry,Camiseta Dry,51.1,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+70,25,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+71,34,Q,male,Esportivo,Regata Sport,Camiseta Dry,52.9,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+72,31,Q,male,Esportivo,Regata Sport,Camiseta Dry,51.1,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+73,22,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Jeans Reto,57.6,False,False,Short Jeans,Nada,Nada,46.1,True,True,Nada,False
+74,30,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,54.8,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,53.4,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+75,16,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+76,23,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,50.2,True,True,Camiseta Dry | Regata Sport,Legging,Legging,59.7,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+77,24,Q,female,Esportivo,Regata Sport,Camiseta Dry,53.0,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,56.0,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+78,15,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+79,30,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+80,34,Q,male,Esportivo,Regata Sport,Camiseta Dry,52.9,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+81,30,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+82,25,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+83,17,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Jaqueta Jeans,Moletom Hoodie,50.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+84,26,Q,female,Esportivo,Regata Sport,Camiseta Dry,52.1,False,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,54.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+85,16,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+86,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Moletom Hoodie,Jaqueta Jeans,53.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+87,22,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,60.2,True,True,Short Jeans,Nada,Nada,61.7,True,True,Nada,True
+88,28,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+89,33,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,56.0,False,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,59.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+90,30,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,54.8,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,53.4,True,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+91,34,Q,male,Esportivo,Regata Sport,Camiseta Dry,52.9,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+92,22,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,60.2,True,True,Short Jeans,Nada,Nada,61.7,True,True,Nada,True
+93,30,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,54.8,False,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,53.4,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+94,34,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+95,35,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+96,18,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+97,33,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,56.0,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,59.0,True,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+98,17,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Moletom Hoodie,Moletom Hoodie,50.9,True,True,Jaqueta Jeans | Moletom Hoodie,True
+99,31,Q,male,Esportivo,Regata Sport,Camiseta Dry,51.1,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+100,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+101,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Jaqueta Jeans,Jaqueta Jeans,53.9,True,True,Jaqueta Jeans | Moletom Hoodie,True
+102,24,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,53.0,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,56.0,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+103,28,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+104,33,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,56.0,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,59.0,True,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+105,30,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,54.8,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,53.4,True,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+106,22,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Jeans Reto,57.6,False,False,Short Jeans,Nada,Nada,46.1,True,True,Nada,False
+107,24,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,53.0,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,56.0,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+108,32,Q,male,Esportivo,Regata Sport,Camiseta Dry,51.7,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+109,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Moletom Hoodie,Jaqueta Jeans,53.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+110,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+111,30,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+112,18,N,unisex,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+113,24,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,53.0,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,56.0,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+114,28,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+115,32,Q,male,Esportivo,Camiseta Dry,Camiseta Dry,51.7,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+116,22,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,60.2,True,True,Short Jeans,Nada,Nada,61.7,True,True,Nada,True
+117,24,Q,female,Esportivo,Regata Sport,Camiseta Dry,53.0,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,56.0,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+118,17,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Jaqueta Jeans,Moletom Hoodie,50.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+119,34,Q,male,Esportivo,Camiseta Dry,Camiseta Dry,52.9,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+120,30,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+121,33,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,56.0,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,59.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+122,23,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,50.2,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Legging,59.7,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+123,24,Q,female,Esportivo,Regata Sport,Camiseta Dry,53.0,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,56.0,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+124,25,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+125,31,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+126,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+127,32,Q,male,Esportivo,Regata Sport,Camiseta Dry,51.7,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+128,35,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+129,23,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,50.2,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Legging,59.7,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+130,34,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+131,15,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+132,32,Q,male,Esportivo,Regata Sport,Camiseta Dry,51.7,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+133,22,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,60.2,True,True,Short Jeans,Nada,Nada,61.7,True,True,Nada,True
+134,34,Q,male,Esportivo,Camiseta Dry,Camiseta Dry,52.9,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+135,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Moletom Hoodie,Jaqueta Jeans,53.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+136,23,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,50.2,True,True,Camiseta Dry | Regata Sport,Legging,Legging,59.7,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+137,24,Q,female,Esportivo,Regata Sport,Camiseta Dry,53.0,False,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,56.0,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+138,35,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+139,34,Q,male,Esportivo,Regata Sport,Camiseta Dry,52.9,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+140,34,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+141,33,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,56.0,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,59.0,True,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+142,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+143,17,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Moletom Hoodie,Moletom Hoodie,50.9,True,True,Jaqueta Jeans | Moletom Hoodie,True
+144,24,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,53.0,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,56.0,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+145,18,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+146,16,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Moletom Hoodie,Moletom Hoodie,55.0,True,True,Jaqueta Jeans | Moletom Hoodie,True
+147,35,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+148,18,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+149,16,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Moletom Hoodie,Moletom Hoodie,55.0,True,True,Jaqueta Jeans | Moletom Hoodie,True
+150,24,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,53.0,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,56.0,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+151,23,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,97.9,True,True,Short Jeans,Nada,Nada,97.9,True,True,Nada,True
+152,17,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Jaqueta Jeans,Moletom Hoodie,50.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+153,16,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+154,18,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+155,23,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,50.2,False,True,Camiseta Dry | Regata Sport,Legging,Legging,59.7,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+156,20,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+157,15,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+158,24,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,53.0,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,56.0,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+159,30,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,54.8,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,53.4,True,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+160,20,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+161,20,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+162,25,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+163,20,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+164,24,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,53.0,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,56.0,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+165,32,Q,male,Esportivo,Regata Sport,Camiseta Dry,51.7,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+166,16,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Moletom Hoodie,Moletom Hoodie,55.0,True,True,Jaqueta Jeans | Moletom Hoodie,True
+167,18,N,unisex,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+168,23,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,50.2,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Legging,59.7,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+169,15,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+170,15,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+171,23,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,50.2,True,True,Camiseta Dry | Regata Sport,Legging,Legging,59.7,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+172,30,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+173,19,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+174,30,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+175,33,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,56.0,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,59.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+176,34,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+177,32,Q,male,Esportivo,Camiseta Dry,Camiseta Dry,51.7,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+178,25,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+179,34,Q,male,Esportivo,Camiseta Dry,Camiseta Dry,52.9,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+180,32,Q,male,Esportivo,Regata Sport,Camiseta Dry,51.7,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+181,22,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,60.2,True,True,Short Jeans,Nada,Nada,61.7,True,True,Nada,True
+182,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+183,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+184,23,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,50.2,False,True,Camiseta Dry | Regata Sport,Legging,Legging,59.7,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+185,18,N,unisex,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+186,25,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+187,16,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+188,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Jaqueta Jeans,Jaqueta Jeans,53.9,True,True,Jaqueta Jeans | Moletom Hoodie,True
+189,22,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Jeans Reto,57.6,False,False,Short Jeans,Nada,Nada,46.1,True,True,Nada,False
+190,30,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+191,17,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Jaqueta Jeans,Moletom Hoodie,50.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+192,31,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+193,23,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,97.9,True,True,Short Jeans,Nada,Nada,97.9,True,True,Nada,True
+194,33,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,56.0,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,59.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+195,23,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,97.9,True,True,Short Jeans,Nada,Nada,97.9,True,True,Nada,True
+196,15,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+197,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+198,33,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,56.0,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,59.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+199,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Moletom Hoodie,Jaqueta Jeans,53.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+200,20,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+201,24,Q,female,Esportivo,Regata Sport,Camiseta Dry,53.0,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,56.0,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+202,33,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,56.0,False,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,59.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+203,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+204,35,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+205,23,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,97.9,True,True,Short Jeans,Nada,Nada,97.9,True,True,Nada,True
+206,23,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,50.2,True,True,Camiseta Dry | Regata Sport,Legging,Legging,59.7,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+207,34,Q,male,Esportivo,Camiseta Dry,Camiseta Dry,52.9,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+208,30,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,54.8,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,53.4,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+209,24,Q,female,Esportivo,Regata Sport,Camiseta Dry,53.0,False,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,56.0,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+210,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+211,32,Q,male,Esportivo,Camiseta Dry,Camiseta Dry,51.7,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+212,22,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Jeans Reto,57.6,False,False,Short Jeans,Nada,Nada,46.1,True,True,Nada,False
+213,30,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+214,32,Q,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+215,34,Q,male,Esportivo,Camiseta Dry,Camiseta Dry,52.9,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+216,25,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+217,30,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,54.8,False,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,53.4,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+218,18,N,female,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+219,23,Q,unisex,Esportivo,Regata Sport,Camiseta Dry,50.2,False,True,Camiseta Dry | Regata Sport,Legging,Legging,59.7,True,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+220,17,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Jaqueta Jeans,Moletom Hoodie,50.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+221,23,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,97.9,True,True,Short Jeans,Nada,Nada,97.9,True,True,Nada,True
+222,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Moletom Hoodie,Jaqueta Jeans,53.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+223,33,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,56.0,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,59.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+224,26,Q,female,Esportivo,Regata Sport,Camiseta Dry,52.1,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,54.0,True,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+225,35,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+226,33,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,56.0,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,59.0,True,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+227,22,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,60.2,True,True,Short Jeans,Nada,Nada,61.7,True,True,Nada,True
+228,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Moletom Hoodie,Jaqueta Jeans,53.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+229,35,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+230,22,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,60.2,True,True,Short Jeans,Nada,Nada,61.7,True,True,Nada,True
+231,31,Q,male,Esportivo,Regata Sport,Camiseta Dry,51.1,False,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+232,28,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+233,31,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+234,23,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,97.9,True,True,Short Jeans,Nada,Nada,97.9,True,True,Nada,True
+235,34,Q,male,Esportivo,Camiseta Dry,Camiseta Dry,52.9,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,99.9,True,True,Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+236,28,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+237,16,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,100.0,True,True,Jeans Reto,Jaqueta Jeans,Moletom Hoodie,55.0,False,True,Jaqueta Jeans | Moletom Hoodie,True
+238,16,N,male,Formal,Camisa Social,Camisa Social,100.0,True,True,Camisa Social,Calça Social,Calça Social,100.0,True,True,Calça Social,Blazer,Blazer,100.0,True,True,Blazer,True
+239,24,Q,female,Esportivo,Regata Sport,Camiseta Dry,53.0,False,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,56.0,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+240,26,Q,female,Esportivo,Regata Sport,Camiseta Dry,52.1,False,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,54.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+241,30,Q,unisex,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+242,26,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,52.1,True,True,Camiseta Dry | Regata Sport,Short Esportivo,Short Esportivo,54.0,True,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+243,30,Q,female,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Short Jeans,Short Jeans,100.0,True,True,Short Jeans,Nada,Nada,100.0,True,True,Nada,True
+244,18,N,male,Casual,Camiseta Básica,Camiseta Básica,100.0,True,True,Camiseta Básica,Jeans Reto,Jeans Reto,99.9,True,True,Jeans Reto,Moletom Hoodie,Jaqueta Jeans,53.9,False,True,Jaqueta Jeans | Moletom Hoodie,True
+245,24,Q,female,Esportivo,Regata Sport,Camiseta Dry,53.0,False,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,56.0,False,True,Legging | Short Esportivo,Nada,Nada,99.9,True,True,Nada,True
+246,26,Q,female,Esportivo,Camiseta Dry,Camiseta Dry,52.1,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,54.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True
+247,33,Q,unisex,Esportivo,Camiseta Dry,Camiseta Dry,56.0,True,True,Camiseta Dry | Regata Sport,Legging,Short Esportivo,59.0,False,True,Legging | Short Esportivo,Nada,Nada,100.0,True,True,Nada,True

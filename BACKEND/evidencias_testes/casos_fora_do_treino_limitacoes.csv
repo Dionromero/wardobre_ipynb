@@ -1,0 +1,11 @@
+﻿temperatura,genero,estilo,tipo_limitacao,prev_cima,conf_cima_pct,prev_baixo,conf_baixo_pct,prev_casaco,conf_casaco_pct
+32,male,Formal,Lacuna no treino (Calça Social sem regra de calor 'Q'),Camisa Social,69.3,Short Jeans,57.2,Nada,100.0
+32,female,Formal,Lacuna no treino (Formal feminino sem baixo para calor),Camisa Social,81.2,Short Jeans,61.6,Nada,100.0
+10,male,Inverno,"Grupo esquecido (estilo no HTML, mas sem regras no treino)",Camisa Social,43.6,Jeans Reto,52.4,Blazer,59.5
+28,female,Verao,"Grupo esquecido (estilo no HTML, mas sem regras no treino)",Camiseta Básica,75.4,Short Jeans,97.3,Nada,100.0
+18,unisex,Streetwear,"Grupo esquecido (estilo em brain.py, sem regras no treino)",Camisa Social,83.9,Calça Social,78.2,Blazer,97.1
+20,female,Y2K,"Grupo esquecido (estilo em brain.py, sem regras no treino)",Camiseta Básica,99.3,Short Jeans,77.6,Nada,100.0
+-15,male,Casual,Mundo diferente (extrapolação abaixo de -5°C),Camiseta Básica,100.0,Jeans Reto,100.0,Moletom Hoodie,67.5
+45,female,Casual,Mundo diferente (extrapolação acima de 35°C),Camiseta Básica,100.0,Short Jeans,100.0,Nada,100.0
+5,male,Esportivo,Lacuna no treino (Esportivo sem regra 'MF' < 10°C),Regata Sport,65.1,Legging,99.9,Jaqueta Sport,100.0
+2,male,Formal,Lacuna no treino (Formal sem regra 'MF' < 10°C),Camisa Social,100.0,Calça Social,99.2,Blazer,98.9

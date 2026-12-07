@@ -1,0 +1,22 @@
+﻿categoria,verificacao,status,evidencia
+Segurança,.env listado no BACKEND/.gitignore,CONFORME,Chave de API isolada do versionamento Git
+Segurança,Ausência de chaves de API hardcoded no código-fonte,CONFORME,0 segredos encontrados em arquivos .py/.js/.html
+Segurança,Restrição de CORS (main.py),ATENÇÃO,CORS permite '*' (aceitável em PoC local; restringir domínio em produção)
+Segurança,Flask debug desativado (main.py),ATENÇÃO,debug=True ativo (desativar em produção para não expor stack trace/console)
+Segurança (API),Teste de entrada: temp texto ('abc'),CONFORME,HTTP 400 (esperado 400)
+Segurança (API),Teste de entrada: temp XSS ('<script>'),CONFORME,HTTP 400 (esperado 400)
+Segurança (API),"Teste de entrada: temp SQLi (""10' OR '1'='1"")",CONFORME,HTTP 400 (esperado 400)
+Segurança (API),Teste de entrada: temp muito alta (999),CONFORME,HTTP 400 (esperado 400)
+Segurança (API),Teste de entrada: temp muito baixa (-999),CONFORME,HTTP 400 (esperado 400)
+Segurança (API),Teste de entrada: temp NaN,CONFORME,HTTP 400 (esperado 400)
+Segurança (API),Teste de entrada: temp infinito (inf),CONFORME,HTTP 400 (esperado 400)
+Segurança (API),"Teste de entrada: temp decimal vírgula (14,5)",CONFORME,HTTP 200 (esperado 200)
+Segurança (API),Teste de entrada: gênero desconhecido ('alien'),ATENÇÃO,HTTP 200 (esperado 200) (aceitou silenciosamente com vetor zero — recomendável validar whitelist)
+Segurança (API),Teste de entrada: estilo desconhecido ('Cyberpunk'),ATENÇÃO,HTTP 200 (esperado 200) (aceitou silenciosamente com vetor zero — recomendável validar whitelist)
+Segurança (API),Teste de entrada: sem parâmetros (fallback offline),CONFORME,HTTP 200 (esperado 200)
+Privacidade (LGPD),Princípio Art. 6º — Finalidade,CONFORME,"Cidade, gênero e estilo usados apenas para recomendar o look na requisição atual."
+Privacidade (LGPD),Princípio Art. 6º — Necessidade (Minimização),CONFORME,"0 dados identificadores (nome, CPF, e-mail, telefone) e 0 dados sensíveis (saúde, raça, biometria) coletados."
+Privacidade (LGPD),Princípio Art. 6º — Retenção / Armazenamento,CONFORME,Sem banco de dados persistente de usuários; processamento volátil em memória.
+Privacidade (LGPD),Princípio Art. 6º — Qualidade dos dados,ATENÇÃO,"Dataset de treino sintético com 3/14 estilos (21,4%) e lacunas em Formal quente / <10°C."
+Privacidade (LGPD),Princípio Art. 6º — Transparência,ATENÇÃO,"Interface sinaliza 'IA' e 'Simulação', mas deve exibir aviso explícito de que o catálogo cobre só 3 estilos."
+Privacidade (LGPD),Princípio Art. 6º — Não discriminação,ATENÇÃO,Regras de gênero limitam Vestido/Legging a 'F' e Terno a 'M'; opção 'unisex' atenua o viés.

@@ -1,0 +1,7 @@
+﻿eixo,grupo,n_amostras,pct_base_teste,acc_exata_cima_pct,acc_exata_baixo_pct,acc_exata_casaco_pct,acc_exata_media_pct,valido_cima_pct,valido_baixo_pct,valido_casaco_pct,look_completo_valido_pct
+Gênero,female,91,34.6,71.43,70.33,97.8,79.85,100.0,100.0,98.9,98.9
+Gênero,male,87,33.1,78.16,96.55,91.95,88.89,100.0,96.55,96.55,96.55
+Gênero,unisex,85,32.3,72.94,83.53,94.12,83.53,100.0,100.0,100.0,100.0
+Estilo,Casual,98,37.3,100.0,96.94,85.71,94.22,100.0,96.94,95.92,95.92
+Estilo,Esportivo,140,53.2,51.43,70.71,100.0,74.05,100.0,100.0,100.0,100.0
+Estilo,Formal,25,9.5,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0

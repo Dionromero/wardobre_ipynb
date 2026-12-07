@@ -2,6 +2,7 @@ import sys
 import os
 import io
 import base64
+import math
 import random
 import torch
 from flask import Blueprint, jsonify, request
@@ -30,12 +31,23 @@ DATASET_STREAM = None
 IA_MODELO = None
 
 # --- CARREGA OU TREINA A IA NA HORA ---
+def _resolver_caminho_modelo():
+    candidatos = [
+        os.path.join(parent, "cerebro_estilista.pth"),
+        os.path.join(os.path.dirname(parent), "cerebro_estilista.pth"),
+    ]
+    for caminho in candidatos:
+        if os.path.exists(caminho):
+            return caminho
+    return candidatos[0]
+
 def iniciar_ia():
     global IA_MODELO
-    caminho_modelo = "cerebro_estilista.pth"
+    caminho_modelo = _resolver_caminho_modelo()
     
     if not os.path.exists(caminho_modelo):
         treinar_agora()
+        caminho_modelo = _resolver_caminho_modelo()
         
     IA_MODELO = NeuralStylist()
     try:
@@ -45,6 +57,7 @@ def iniciar_ia():
     except:
         print(" Modelo corrompido. Retreinando...")
         treinar_agora()
+        caminho_modelo = _resolver_caminho_modelo()
         IA_MODELO.load_state_dict(torch.load(caminho_modelo, weights_only=True))
         IA_MODELO.eval()
 
@@ -121,11 +134,23 @@ def recomendar():
     genero = request.args.get('genero', 'unisex')
     local = request.args.get('local', 'Curitiba')
     estilo = request.args.get('estilo', 'Casual')
+    temp_param = request.args.get('temp', type=str)
 
-    try:
-        dados = obter_dados_clima(local)
-        temp = dados['current']['temp_c'] if dados else 22.0
-    except: temp = 22.0
+    simulado = False
+    if temp_param is not None and temp_param.strip() != "":
+        try:
+            temp = float(temp_param.replace(',', '.'))
+        except ValueError:
+            return jsonify({"status": "error", "message": "Temperatura simulada inválida."}), 400
+        if not math.isfinite(temp) or temp < -20 or temp > 50:
+            return jsonify({"status": "error", "message": "A temperatura simulada deve estar entre -20°C e 50°C."}), 400
+        simulado = True
+    else:
+        try:
+            dados = obter_dados_clima(local)
+            temp = float(dados['current']['temp_c']) if dados else 22.0
+        except Exception:
+            temp = 22.0
 
     # --- IA DECIDINDO ---
     tensor_input = preparar_dados_entrada(temp, genero, estilo)
@@ -158,12 +183,23 @@ def recomendar():
         "pes": "Calçado Ideal"
     }
 
-    cat_clima = "Frio" if temp < 16 else "Quente" if temp > 23 else "Ameno"
+    if temp < 10:
+        cat_clima = "Muito Frio"
+    elif temp < 15:
+        cat_clima = "Frio"
+    elif temp < 22:
+        cat_clima = "Ameno"
+    else:
+        cat_clima = "Quente"
+
+    sufixo = "IA · Simulado" if simulado else "IA"
 
     return jsonify({
         "status": "success", 
-        "temperatura": temp, 
-        "categoria_clima": f"{cat_clima} (IA)", 
+        "temperatura": round(temp, 1),
+        "simulado": simulado,
+        "origem_clima": "Simulação manual" if simulado else f"Clima real ({local})",
+        "categoria_clima": f"{cat_clima} ({sufixo})", 
         "look": look, 
         "imagens": imagens
     })
