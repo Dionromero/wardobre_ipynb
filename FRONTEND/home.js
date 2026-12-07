@@ -50,6 +50,15 @@ const parts = {
 };
 
 const BASE_URL = "http://127.0.0.1:5000";
+const TEMP_MIN = -20;
+const TEMP_MAX = 50;
+
+// Avaliação do look (👍/👎)
+const secaoFeedback = document.getElementById("secaoFeedback");
+const btnGostei = document.getElementById("btnGostei");
+const btnNaoGostei = document.getElementById("btnNaoGostei");
+const feedbackStatus = document.getElementById("feedbackStatus");
+let ultimoLook = null; // { temperatura, genero, estilo, look }
 
 function obterIconeClima(textoCondicao) {
     if (!textoCondicao) return "☁️";
@@ -126,7 +135,7 @@ function sincronizarUISimulacao() {
     if (!toggleSimulacao || !tempSlider || !tempInput) return;
 
     const ativo = toggleSimulacao.checked;
-    const temp = Math.max(-5, Math.min(35, Math.round(Number(tempSlider.value) || 0)));
+    const temp = Math.max(TEMP_MIN, Math.min(TEMP_MAX, Math.round(Number(tempSlider.value) || 0)));
     tempSlider.value = temp;
     tempInput.value = temp;
 
@@ -211,7 +220,7 @@ if (tempInput) {
         const num = Number(tempInput.value);
         if (Number.isNaN(num)) return;
         toggleSimulacao.checked = true;
-        const clamped = Math.max(-5, Math.min(35, num));
+        const clamped = Math.max(TEMP_MIN, Math.min(TEMP_MAX, num));
         tempSlider.value = clamped;
         sincronizarUISimulacao();
     });
@@ -223,7 +232,11 @@ if (tempInput) {
 async function carregarClima() {
     try {
         const response = await fetch(`${BASE_URL}/api/clima/`); 
-        if (!response.ok) return;
+        if (!response.ok) {
+            const erro = await response.json().catch(() => ({}));
+            console.warn("Clima real indisponível:", erro.error || response.status);
+            return;
+        }
         const dados = await response.json();
         climaRealCache = dados;
         
@@ -319,6 +332,14 @@ btn.addEventListener("click", async () => {
         const baixoVal = data.baixo || (data.look ? data.look.baixo : "-");
         const casacoVal = data.casaco || (data.look ? data.look.casaco : "-");
 
+        ultimoLook = {
+            temperatura: data.temperatura,
+            genero,
+            estilo,
+            look: { cima: cimaVal, baixo: baixoVal, casaco: casacoVal || "Nada" }
+        };
+        prepararFeedback();
+
         updatePart("cima", cimaVal, data.imagens?.cima);
         updatePart("baixo", baixoVal, data.imagens?.baixo);
         updatePart("casaco", casacoVal, data.imagens?.casaco);
@@ -342,6 +363,40 @@ btn.addEventListener("click", async () => {
         btn.disabled = false;
     }
 });
+
+function prepararFeedback() {
+    if (!secaoFeedback) return;
+    secaoFeedback.classList.remove("hidden");
+    btnGostei.disabled = false;
+    btnNaoGostei.disabled = false;
+    feedbackStatus.innerText = "Seu voto é anônimo e ensina o modelo. Nenhum dado pessoal é salvo.";
+}
+
+async function enviarVoto(voto) {
+    if (!ultimoLook) return;
+    btnGostei.disabled = true;
+    btnNaoGostei.disabled = true;
+    try {
+        const resp = await fetch(`${BASE_URL}/api/feedback/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...ultimoLook, voto })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.message || "Erro ao registrar voto.");
+        feedbackStatus.innerText = `${voto > 0 ? "👍" : "👎"} Obrigado! O modelo está reaprendendo com ${data.votos.total} voto(s). Gere o look de novo para ver o efeito.`;
+    } catch (err) {
+        console.error(err);
+        feedbackStatus.innerText = "Não foi possível registrar o voto. Tente novamente.";
+        btnGostei.disabled = false;
+        btnNaoGostei.disabled = false;
+    }
+}
+
+if (btnGostei && btnNaoGostei) {
+    btnGostei.addEventListener("click", () => enviarVoto(1));
+    btnNaoGostei.addEventListener("click", () => enviarVoto(-1));
+}
 
 window.onload = () => {
     sincronizarUISimulacao();

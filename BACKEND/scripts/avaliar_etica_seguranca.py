@@ -3,15 +3,18 @@ Auditoria de Ética, Privacidade (LGPD) e Segurança — Wardrobe IA (AV3).
 
 Gera métricas reais e evidências para o Critério 5 (1,0 pt) e Anexo B:
 1) Auditoria estratificada de viés (fairness) por gênero e por estilo (usando casos_de_teste_80_20.csv).
-2) Cobertura do catálogo e distribuição de gênero nas regras (motor_recomendacao.py vs brain.py).
+2) Cobertura do catálogo e distribuição de gênero nas regras (app/ml/regras.py vs app/ml/modelo.py).
 3) Verificação de conformidade LGPD (Art. 6º — 5 princípios + inventário de dados).
 4) Testes automatizados de segurança na API Flask (validação de entradas, segredos, CORS/debug).
 5) Exporta a Matriz de Riscos oficial (Anexo B — 5 tipos obrigatórios) + gráfico PNG + texto para Seção 7.
 
-Uso:
-    python avaliar_etica_seguranca.py
+Uso (a partir da pasta BACKEND):
+    python scripts/avaliar_modelo.py                 # gera casos_de_teste_80_20.csv (pré-requisito)
+    python scripts/avaliar_etica_seguranca.py
+    python scripts/avaliar_etica_seguranca.py --saida /outra/pasta   (não sobrescreve evidencias_testes/)
 """
 
+import argparse
 import os
 import re
 import sys
@@ -23,14 +26,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # BACKEND/
 ROOT_DIR = os.path.dirname(BASE_DIR)
 OUT_DIR = os.path.join(BASE_DIR, "evidencias_testes")
 CSV_TESTE_80_20 = os.path.join(OUT_DIR, "casos_de_teste_80_20.csv")
 
 sys.path.insert(0, BASE_DIR)
-from brain import ESTILOS, GENEROS
-from motor_recomendacao import CATALOGO_REGRAS
+from app.ml.modelo import ESTILOS, GENEROS
+from app.ml.regras import CATALOGO_REGRAS
 
 
 def auditar_vies_estratificado(df: pd.DataFrame):
@@ -115,15 +118,15 @@ def auditar_seguranca_codigo_e_api():
     itens = []
 
     # 1. .env protegido pelo .gitignore
-    gitignore_path = os.path.join(BASE_DIR, ".gitignore")
     env_ignorado = False
-    if os.path.exists(gitignore_path):
-        with open(gitignore_path, "r", encoding="utf-8", errors="ignore") as f:
-            linhas = [ln.strip() for ln in f.read().splitlines()]
-        env_ignorado = ".env" in linhas
+    for gitignore_path in (os.path.join(BASE_DIR, ".gitignore"), os.path.join(ROOT_DIR, ".gitignore")):
+        if os.path.exists(gitignore_path):
+            with open(gitignore_path, "r", encoding="utf-8", errors="ignore") as f:
+                linhas = [ln.strip() for ln in f.read().splitlines()]
+            env_ignorado = env_ignorado or ".env" in linhas
     itens.append({
         "categoria": "Segurança",
-        "verificacao": ".env listado no BACKEND/.gitignore",
+        "verificacao": ".env listado no .gitignore",
         "status": "CONFORME" if env_ignorado else "ATENÇÃO",
         "evidencia": "Chave de API isolada do versionamento Git" if env_ignorado else "Adicionar .env ao .gitignore",
     })
@@ -156,31 +159,29 @@ def auditar_seguranca_codigo_e_api():
     })
 
     # 3. Verificação de CORS e modo debug em main.py
-    main_path = os.path.join(BASE_DIR, "main.py")
-    with open(main_path, "r", encoding="utf-8", errors="ignore") as f:
-        main_txt = f.read()
-    cors_aberto = '"origins": "*"' in main_txt or "'origins': '*'" in main_txt
-    debug_ativo = "debug=True" in main_txt
+    from app import config
+    cors_aberto = config.CORS_ORIGINS.strip() == "*"
+    debug_ativo = config.DEBUG
     itens.append({
         "categoria": "Segurança",
-        "verificacao": "Restrição de CORS (main.py)",
+        "verificacao": "Restrição de CORS (app/config.py)",
         "status": "ATENÇÃO" if cors_aberto else "CONFORME",
-        "evidencia": "CORS permite '*' (aceitável em PoC local; restringir domínio em produção)" if cors_aberto else "CORS restrito",
+        "evidencia": "CORS permite '*' (aceitável em PoC local; definir CORS_ORIGINS em produção)" if cors_aberto else "CORS restrito",
     })
     itens.append({
         "categoria": "Segurança",
-        "verificacao": "Flask debug desativado (main.py)",
+        "verificacao": "Flask debug desativado (app/config.py)",
         "status": "ATENÇÃO" if debug_ativo else "CONFORME",
-        "evidencia": "debug=True ativo (desativar em produção para não expor stack trace/console)" if debug_ativo else "debug=False",
+        "evidencia": "FLASK_DEBUG=1 ativo (usar FLASK_DEBUG=0 em produção para não expor stack trace/console)" if debug_ativo else "debug=False",
     })
 
     # 4. Testes automatizados na rota /recomendar/ (sem acessar Hugging Face/rede externa)
     sys.modules["datasets"] = None
-    from main import app
-    import controllers.recommendations as rec
+    import app.services.clima as servico_clima
+    from app import create_app
 
-    rec.obter_dados_clima = lambda local="Curitiba": None
-    client = app.test_client()
+    servico_clima.obter_dados_clima = lambda local=None: None
+    client = create_app().test_client()
 
     casos_fuzz = [
         ("temp texto ('abc')", "/recomendar/?genero=male&estilo=Casual&temp=abc", 400),
@@ -191,14 +192,21 @@ def auditar_seguranca_codigo_e_api():
         ("temp NaN", "/recomendar/?genero=male&estilo=Casual&temp=nan", 400),
         ("temp infinito (inf)", "/recomendar/?genero=male&estilo=Casual&temp=inf", 400),
         ("temp decimal vírgula (14,5)", "/recomendar/?genero=male&estilo=Casual&temp=14,5", 200),
-        ("gênero desconhecido ('alien')", "/recomendar/?genero=alien&estilo=Casual&temp=20", 200),
-        ("estilo desconhecido ('Cyberpunk')", "/recomendar/?genero=male&estilo=Cyberpunk&temp=20", 200),
+        ("gênero desconhecido ('alien')", "/recomendar/?genero=alien&estilo=Casual&temp=20", 400),
+        ("estilo desconhecido ('Cyberpunk')", "/recomendar/?genero=male&estilo=Cyberpunk&temp=20", 400),
+        ("voto sem corpo JSON", ("POST", "/api/feedback/", None), 400),
+        ("voto com valor 5", ("POST", "/api/feedback/", {"temperatura": 20, "genero": "male", "estilo": "Casual", "look": {}, "voto": 5}), 400),
+        ("voto com peça inventada", ("POST", "/api/feedback/", {"temperatura": 20, "genero": "male", "estilo": "Casual", "look": {"cima": "<script>", "baixo": "Jeans Reto", "casaco": "Nada"}, "voto": 1}), 400),
         ("sem parâmetros (fallback offline)", "/recomendar/", 200),
     ]
 
     passou_fuzz = 0
     for nome_caso, rota, esperado in casos_fuzz:
-        resp = client.get(rota)
+        if isinstance(rota, tuple):
+            _, url, corpo = rota
+            resp = client.post(url, json=corpo) if corpo is not None else client.post(url)
+        else:
+            resp = client.get(rota)
         ok = resp.status_code == esperado and resp.status_code != 500
         if ok:
             passou_fuzz += 1
@@ -213,13 +221,18 @@ def auditar_seguranca_codigo_e_api():
         })
 
     # 5. Checklist LGPD (Lei 13.709/2018 — Art. 6º)
+    from app.services import feedback
+    votos = feedback.resumo()
     lgpd_itens = [
         ("Finalidade", "CONFORME", "Cidade, gênero e estilo usados apenas para recomendar o look na requisição atual."),
         ("Necessidade (Minimização)", "CONFORME", "0 dados identificadores (nome, CPF, e-mail, telefone) e 0 dados sensíveis (saúde, raça, biometria) coletados."),
-        ("Retenção / Armazenamento", "CONFORME", "Sem banco de dados persistente de usuários; processamento volátil em memória."),
-        ("Qualidade dos dados", "ATENÇÃO", "Dataset de treino sintético com 3/14 estilos (21,4%) e lacunas em Formal quente / <10°C."),
-        ("Transparência", "ATENÇÃO", "Interface sinaliza 'IA' e 'Simulação', mas deve exibir aviso explícito de que o catálogo cobre só 3 estilos."),
-        ("Não discriminação", "ATENÇÃO", "Regras de gênero limitam Vestido/Legging a 'F' e Terno a 'M'; opção 'unisex' atenua o viés."),
+        ("Retenção / Armazenamento", "CONFORME", "Sem cadastro de usuários. Só os votos 👍/👎 são salvos (data/feedback.csv, fora do Git) com cenário + look + voto: sem cidade, IP ou identificador."),
+        ("Qualidade dos dados", "CONFORME" if votos["total"] >= 100 else "ATENÇÃO",
+         f"Catálogo cobre 14/14 estilos de -20°C a 50°C (100% dos looks válidos) e o modelo reaprende com votos reais de usuários "
+         f"(dentro dos limites do catálogo). Votos coletados até agora: {votos['total']} "
+         f"({votos['gostei']} 👍 / {votos['nao_gostei']} 👎)" + ("." if votos["total"] >= 100 else "; meta mínima: 100 votos para considerar a base validada.")),
+        ("Transparência", "ATENÇÃO", "API devolve 'explicacao' (perguntas da árvore até cada peça); a interface ainda não exibe esse caminho ao usuário."),
+        ("Não discriminação", "CONFORME", "Nenhuma peça é restrita por gênero no catálogo (100% unissex). Diferenças por gênero só surgem se os próprios usuários votarem assim."),
     ]
     for principio, status, evidencia in lgpd_itens:
         itens.append({
@@ -247,19 +260,19 @@ def montar_matriz_riscos_anexo_b() -> pd.DataFrame:
         },
         {
             "Tipo": "Dados",
-            "Risco": "Recomendações incoerentes em estilos não treinados (ex.: Inverno, Verão, Streetwear) ou lacunas térmicas (ex.: Formal a 32°C)",
-            "Causa": "Apenas 3 dos 14 estilos (21,4%) têm regras no catálogo de treino (93,4% das 20.000 tentativas são descartadas) e faltam peças formais para calor/muito frio",
-            "Impacto": "Modelo gera sugestões inadequadas com alta confiança (ex.: Blazer/Social para Streetwear com 97,1% de confiança)",
-            "Chance": "Alta",
-            "Medida para reduzir": "Expandir CATALOGO_REGRAS para todos os estilos e faixas climáticas, coletar base real validada e bloquear ou alertar sobre estilos fora do treino na interface",
+            "Risco": "Recomendações que seguem o gosto da equipe, e não o dos usuários reais",
+            "Causa": "O ponto de partida do treino é sintético (catálogo de regras escrito pela equipe em app/ml/regras.py)",
+            "Impacto": "Looks válidos, mas que podem não agradar ou não representar estilos regionais/culturais até haver votos suficientes",
+            "Chance": "Baixa",
+            "Medida para reduzir": "Já aplicado: catálogo cobre 14/14 estilos e -20°C a 50°C; botões 👍/👎 coletam votos anônimos e o modelo é retreinado automaticamente a cada voto (o catálogo continua como limite de segurança). Próximo passo: atingir 100+ votos",
         },
         {
             "Tipo": "Ético",
             "Risco": "Reforço de estereótipos de gênero na recomendação de vestuário",
-            "Causa": "Regras fixas criadas manualmente restringem peças como Legging/Vestido apenas a feminino ('F') e Terno apenas a masculino ('M')",
+            "Causa": "Versões anteriores restringiam peças por gênero (ex.: Legging/Vestido só 'F', Terno só 'M'); votos futuros podem reproduzir estereótipos do público",
             "Impacto": "Exclusão de usuários que não se identificam com padrões binários de vestimenta e menor variedade de looks para determinados perfis",
-            "Chance": "Média",
-            "Medida para reduzir": "Manter e destacar a opção 'Unissex', auditar acurácia e variedade separadamente por gênero e permitir que o usuário edite preferências livremente",
+            "Chance": "Baixa",
+            "Medida para reduzir": "Já aplicado: todas as peças são unissex no catálogo e o gênero só influencia via votos reais. Manter a auditoria por gênero (seção 1) a cada nova rodada de votos",
         },
         {
             "Tipo": "Legal (LGPD)",
@@ -272,10 +285,10 @@ def montar_matriz_riscos_anexo_b() -> pd.DataFrame:
         {
             "Tipo": "Segurança",
             "Risco": "Exposição de chave de API, requisições abusivas ou aceitação de parâmetros inválidos/maliciosos na API Flask",
-            "Causa": "Uso de CORS aberto ('*'), Flask com debug=True e ausência de validação estrita (whitelist) para genero, estilo e local",
-            "Impacto": "Vazamento de informações de erro (stack trace), uso indevido da cota da API externa e previsões distorcidas por vetores zerados",
-            "Chance": "Média",
-            "Medida para reduzir": "Manter API_KEY apenas no .env fora do Git (já aplicado), validar temperatura no backend (já aplicado), adicionar whitelist para genero/estilo, restringir CORS e desligar debug em produção",
+            "Causa": "Uso de CORS aberto ('*') e Flask com debug ativo por padrão (FLASK_DEBUG=1)",
+            "Impacto": "Vazamento de informações de erro (stack trace) e uso indevido da cota da API externa",
+            "Chance": "Baixa",
+            "Medida para reduzir": "Já aplicado: API_KEY só no .env fora do Git, validação de temperatura e whitelist de gênero/estilo (HTTP 400). Em produção: definir CORS_ORIGINS e FLASK_DEBUG=0",
         },
     ])
 
@@ -318,7 +331,7 @@ def plotar_auditoria_vies(df_vies: pd.DataFrame, cob: dict, caminho_png: str) ->
     axes[1].legend(loc="lower right", fontsize=7.8)
 
     # Painel 3: Cobertura de Estilos e Gênero no Catálogo
-    cats = ["Estilos\n(brain.py)", "Estilos\n(index.html)", "Peças\n(catálogo)"]
+    cats = ["Estilos\n(modelo)", "Estilos\n(index.html)", "Peças\n(catálogo)"]
     xc = np.arange(len(cats))
     ok_vals = [
         len(cob["estilos_com_regra"]) / cob["estilos_definidos_rede"] * 100,
@@ -351,9 +364,18 @@ def plotar_auditoria_vies(df_vies: pd.DataFrame, cob: dict, caminho_png: str) ->
 
 
 def main() -> None:
+    global OUT_DIR, CSV_TESTE_80_20
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--saida", default=OUT_DIR, help="Pasta onde salvar as evidências (padrão: evidencias_testes/)")
+    parser.add_argument("--entrada", default=None,
+                        help="Pasta com casos_de_teste_80_20.csv gerado por avaliar_modelo.py (padrão: a mesma de --saida)")
+    args = parser.parse_args()
+    OUT_DIR = args.saida
+    CSV_TESTE_80_20 = os.path.join(args.entrada or OUT_DIR, "casos_de_teste_80_20.csv")
+
     if not os.path.exists(CSV_TESTE_80_20):
         raise FileNotFoundError(
-            f"Arquivo {CSV_TESTE_80_20} não encontrado. Execute primeiro: python avaliar_modelo.py"
+            f"Arquivo {CSV_TESTE_80_20} não encontrado. Execute primeiro: python scripts/avaliar_modelo.py --saida {OUT_DIR}"
         )
 
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -380,16 +402,16 @@ def main() -> None:
     n_falha = int((df_sec["status"] == "FALHA").sum())
 
     paragrafo_risco_principal = (
-        "O risco mais importante do projeto no estágio atual é o risco de DADOS "
-        "(baixa cobertura de estilos e lacunas térmicas no catálogo de treino), pois combina "
-        "chance ALTA com impacto direto na confiabilidade da recomendação. Das 14 classes de "
-        "estilo declaradas na rede neural, apenas 3 (21,4% — Casual, Esportivo e Formal) possuem "
-        "exemplos no treino; inclusive 2 estilos disponíveis no seletor da interface (Inverno e Verão) "
-        "não têm regras cadastradas. Como consequência, quando o usuário seleciona um cenário não "
-        "coberto, a rede neural não informa 'não sei' e gera previsões incoerentes com falsa segurança "
-        "(ex.: Blazer/Social para Streetwear com 97,1% de confiança). A mitigação prioritária consiste "
-        "em ampliar o catálogo de regras ou treinar com dados reais balanceados e exibir na interface "
-        "um aviso ou restrição para estilos sem treinamento."
+        "Na primeira versão, o risco mais importante era o de DADOS: só 3 dos 14 estilos (21,4%) tinham "
+        "regras e o modelo respondia estilos desconhecidos com falsa segurança (ex.: Blazer/Social para "
+        "Streetwear com 100% de confiança). Depois, o risco principal passou a ser o gabarito sintético e as "
+        "restrições de gênero escritas pela equipe. As três frentes foram mitigadas: o catálogo cobre "
+        f"{len(cob['estilos_com_regra'])}/{cob['estilos_definidos_rede']} estilos de -20°C a 50°C, nenhuma peça é "
+        "restrita por gênero, e o modelo reaprende com votos anônimos (👍/👎) dos usuários, sempre dentro dos "
+        "limites do catálogo (validação automática de todos os cenários a cada treino). O risco remanescente é "
+        "o volume de votos: enquanto a base for pequena, as recomendações ainda refletem majoritariamente o "
+        "catálogo inicial, e votos enviesados do público podem reintroduzir estereótipos. Por isso a auditoria "
+        "por gênero deve ser repetida a cada nova rodada de votos."
     )
 
     relatorio = (
@@ -407,20 +429,20 @@ def main() -> None:
         f"  - Estilo: {gaps['Estilo']['gap_acc_media_pp']} p.p. na acurácia exata média "
         f"({gaps['Estilo']['menor_grupo_acc']} vs {gaps['Estilo']['maior_grupo_acc']}) | "
         f"{gaps['Estilo']['gap_look_valido_pp']} p.p. em look completo válido.\n\n"
-        f"Cobertura e Representatividade do Catálogo (motor_recomendacao.py):\n"
+        f"Cobertura e Representatividade do Catálogo (app/ml/regras.py):\n"
         f"  - Total de peças: {cob['total_pecas_catalogo']} "
         f"({cob['pecas_unissex']} Unissex [{cob['pecas_unissex']/cob['total_pecas_catalogo']*100:.1f}%], "
-        f"{cob['pecas_exclusivas_f']} exclusivas F, {cob['pecas_exclusivas_m']} exclusiva M)\n"
+        f"{cob['pecas_exclusivas_f']} exclusivas F, {cob['pecas_exclusivas_m']} exclusivas M)\n"
         f"  - Estilos treinados: {len(cob['estilos_com_regra'])}/{cob['estilos_definidos_rede']} "
         f"({cob['cobertura_estilos_pct']}%) -> {', '.join(cob['estilos_com_regra'])}\n"
-        f"  - Estilos sem treino ({len(cob['estilos_sem_regra'])}): {', '.join(cob['estilos_sem_regra'])}\n"
+        f"  - Estilos sem treino ({len(cob['estilos_sem_regra'])}): {', '.join(cob['estilos_sem_regra']) or 'Nenhum'}\n"
         f"  - Estilos exibidos no index.html sem treino: {', '.join(cob['estilos_html_sem_treino']) or 'Nenhum'}\n\n"
         f"{'='*78}\n"
         f"2. PRIVACIDADE (LGPD) E SEGURANÇA — RESUMO QUANTITATIVO\n"
         f"{'='*78}\n"
         f"Dados pessoais identificadores coletados: 0 (sem nome, CPF, e-mail, telefone)\n"
         f"Dados pessoais sensíveis (Art. 5º II LGPD): 0 (sem saúde, raça, religião, biometria)\n"
-        f"Persistência de usuários em banco de dados: 0 (processamento volátil em memória)\n"
+        f"Cadastro/persistência de usuários: 0 (só votos anônimos 👍/👎 em data/feedback.csv, sem identificador)\n"
         f"Robustez da API /recomendar/ (sem erro 500): {ok_api}/{tot_api} ({taxa_api}%)\n"
         f"Checklist geral ({tot_checks} itens): {n_conforme} CONFORME | {n_atencao} ATENÇÃO | {n_falha} FALHA\n\n"
         f"{df_sec.to_string(index=False)}\n\n"

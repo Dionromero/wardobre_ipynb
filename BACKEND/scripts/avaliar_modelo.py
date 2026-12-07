@@ -1,18 +1,22 @@
 """
-Avaliação 80/20 do modelo NeuralStylist (Wardrobe IA) — AV3 Projeto Integrador.
+Avaliação 80/20 do modelo Estilista — Árvores de Decisão (Wardrobe IA) — AV3 Projeto Integrador.
 
 Executa e registra automaticamente as evidências exigidas pelo edital:
 1) Divisão 80/20 aleatória (train_test_split) com acurácia, precisão, revocação, F1 e matrizes de confusão.
 2) Divisão 80/20 sem data leakage (GroupShuffleSplit por combinação única de temperatura, gênero e estilo).
-3) Teste de casos fora do treino / limitações (estilos não treinados, clima extremo e Formal no calor).
+3) Reteste dos casos que eram limitações na versão anterior (estilos sem regra, clima extremo, Formal no calor).
+4) Validação exaustiva: TODOS os cenários (cada grau de -20°C a 50°C x gêneros x estilos) conferidos contra o catálogo.
 4) Exporta planilhas CSV (UTF-8 com BOM para abrir direto no Excel/Sheets), gráficos PNG e resumo TXT.
 
 Uso:
-    python avaliar_modelo.py
+    python scripts/avaliar_modelo.py   (a partir da pasta BACKEND)
+    python scripts/avaliar_modelo.py --saida /outra/pasta   (não sobrescreve evidencias_testes/)
 """
 
+import argparse
 import os
 import random
+import sys
 from datetime import datetime
 
 import matplotlib
@@ -20,9 +24,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import torch
-import torch.nn as nn
-import torch.optim as optim
 from sklearn.metrics import (
     accuracy_score,
     classification_report,
@@ -31,142 +32,74 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import GroupShuffleSplit, train_test_split
 
-from brain import (
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from app.config import EVIDENCIAS_DIR  # noqa: E402
+from app.ml.modelo import (  # noqa: E402
     ESTILOS,
+    FEATURES,
     GENEROS,
+    MAX_DEPTH,
+    MIN_SAMPLES_LEAF,
+    PARTES,
     ROUPAS_BAIXO,
     ROUPAS_CASACO,
     ROUPAS_CIMA,
-    NeuralStylist,
+    Estilista,
     preparar_dados_entrada,
 )
-from motor_recomendacao import filtrar
+from app.ml.regras import filtrar  # noqa: E402
+from app.ml.treino import N_EXEMPLOS, TEMP_MAX, TEMP_MIN, gerar_exemplos, validar_todos_cenarios  # noqa: E402
 
 # --- CONFIGURAÇÕES DO EXPERIMENTO ---
 SEED = 42
-N_TENTATIVAS = 20000
 TEST_SIZE = 0.20
-EPOCHS = 150
-LEARNING_RATE = 0.005
+PROFUNDIDADES_CURVA = list(range(1, 21))  # profundidades testadas na curva de complexidade
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-OUT_DIR = os.path.join(BASE_DIR, "evidencias_testes")
+OUT_DIR = str(EVIDENCIAS_DIR)
 
 
 def fixar_sementes(seed: int = SEED) -> None:
     random.seed(seed)
     np.random.seed(seed)
-    torch.manual_seed(seed)
 
 
-def gerar_dataset(n_tentativas: int = N_TENTATIVAS, seed: int = SEED):
-    """Gera o mesmo dataset sintético de train_brain.py, preservando metadados e opções válidas."""
-    rng = random.Random(seed)
-    registros = []
-    tensores = []
-
-    for _ in range(n_tentativas):
-        temp = rng.randint(-5, 35)
-        gen = rng.choice(GENEROS)
-        est = rng.choice(ESTILOS)
-
-        gabarito, clima = filtrar(None, temp, gen, est)
-
-        if not gabarito["cima"] and not gabarito["corpo_inteiro"]:
-            continue
-        if not gabarito["baixo"] and not gabarito["corpo_inteiro"]:
-            continue
-
-        if gabarito["corpo_inteiro"] and rng.random() > 0.5:
-            peca_c = rng.choice(gabarito["corpo_inteiro"])
-            peca_b = "Jeans Reto"
-        else:
-            if not gabarito["cima"] or not gabarito["baixo"]:
-                continue
-            peca_c = rng.choice(gabarito["cima"])
-            peca_b = rng.choice(gabarito["baixo"])
-
-        peca_k = rng.choice(gabarito["casaco"]) if gabarito["casaco"] else "Nada"
-
-        if peca_c in ROUPAS_CIMA and peca_b in ROUPAS_BAIXO and peca_k in ROUPAS_CASACO:
-            validos_c = sorted(p for p in gabarito["cima"] if p in ROUPAS_CIMA)
-            validos_b = sorted(p for p in gabarito["baixo"] if p in ROUPAS_BAIXO)
-            validos_k = (
-                sorted(p for p in gabarito["casaco"] if p in ROUPAS_CASACO)
-                if gabarito["casaco"]
-                else ["Nada"]
-            )
-
-            tensores.append(preparar_dados_entrada(temp, gen, est))
-            registros.append({
-                "temperatura": temp,
-                "clima_regra": clima,
-                "genero": gen,
-                "estilo": est,
-                "cenario_id": f"{temp}|{gen}|{est}",
-                "y_cima_idx": ROUPAS_CIMA.index(peca_c),
-                "y_baixo_idx": ROUPAS_BAIXO.index(peca_b),
-                "y_casaco_idx": ROUPAS_CASACO.index(peca_k),
-                "real_cima": peca_c,
-                "real_baixo": peca_b,
-                "real_casaco": peca_k,
-                "validos_cima": " | ".join(validos_c),
-                "validos_baixo": " | ".join(validos_b),
-                "validos_casaco": " | ".join(validos_k),
-            })
-
-    df = pd.DataFrame(registros)
-    X = torch.cat(tensores, dim=0)
+def gerar_dataset(seed: int = SEED):
+    """Mesmo gerador de app/ml/treino.py (com seed fixa), acrescido dos índices das peças."""
+    X, df = gerar_exemplos(N_EXEMPLOS, seed)
+    df["y_cima_idx"] = [ROUPAS_CIMA.index(p) for p in df["real_cima"]]
+    df["y_baixo_idx"] = [ROUPAS_BAIXO.index(p) for p in df["real_baixo"]]
+    df["y_casaco_idx"] = [ROUPAS_CASACO.index(p) for p in df["real_casaco"]]
     return df, X
 
 
-def treinar_modelo(
-    X_train: torch.Tensor,
-    yc_train: torch.Tensor,
-    yb_train: torch.Tensor,
-    yk_train: torch.Tensor,
-    X_test: torch.Tensor,
-    yc_test: torch.Tensor,
-    yb_test: torch.Tensor,
-    yk_test: torch.Tensor,
-    epochs: int = EPOCHS,
-    lr: float = LEARNING_RATE,
-    seed: int = SEED,
-):
-    """Treina NeuralStylist usando APENAS o conjunto de treino e acompanha a perda no teste."""
+def rotulos(df: pd.DataFrame, idx: np.ndarray) -> dict:
+    """Peça correta (nome) de cada parte do look para as linhas idx."""
+    return {parte: df[f"real_{parte}"].values[idx] for parte in PARTES}
+
+
+def treinar_modelo(X_train: np.ndarray, y_train: dict, max_depth: int = MAX_DEPTH, seed: int = SEED) -> Estilista:
+    """Treina as 3 árvores usando APENAS o conjunto de treino."""
     fixar_sementes(seed)
-    modelo = NeuralStylist()
-    optimizer = optim.Adam(modelo.parameters(), lr=lr)
-    loss_fn = nn.CrossEntropyLoss()
+    return Estilista(max_depth=max_depth, min_samples_leaf=MIN_SAMPLES_LEAF, seed=seed).fit(X_train, y_train)
 
-    historico = {"epoca": [], "loss_treino": [], "loss_teste": []}
 
-    for epoch in range(1, epochs + 1):
-        modelo.train()
-        optimizer.zero_grad()
-        out_c, out_b, out_k = modelo(X_train)
-        loss_train = (
-            loss_fn(out_c, yc_train)
-            + loss_fn(out_b, yb_train)
-            + loss_fn(out_k, yk_train)
-        )
-        loss_train.backward()
-        optimizer.step()
+def curva_profundidade(X_train, y_train, X_test, y_test) -> pd.DataFrame:
+    """Acurácia média (3 partes) no treino e no teste para cada profundidade máxima da árvore.
 
-        modelo.eval()
-        with torch.no_grad():
-            tc, tb, tk = modelo(X_test)
-            loss_val = (
-                loss_fn(tc, yc_test)
-                + loss_fn(tb, yb_test)
-                + loss_fn(tk, yk_test)
-            )
-
-        historico["epoca"].append(epoch)
-        historico["loss_treino"].append(float(loss_train.item()))
-        historico["loss_teste"].append(float(loss_val.item()))
-
-    return modelo, pd.DataFrame(historico)
+    Substitui a "curva de loss" da rede neural: mostra onde a árvore para de melhorar
+    e passa a decorar o treino (overfitting).
+    """
+    linhas = []
+    for d in PROFUNDIDADES_CURVA:
+        m = treinar_modelo(X_train, y_train, max_depth=d)
+        p_tr, p_te = m.predict(X_train), m.predict(X_test)
+        linhas.append({
+            "profundidade": d,
+            "acc_treino": float(np.mean([(p_tr[k] == y_train[k]).mean() for k in PARTES])),
+            "acc_teste": float(np.mean([(p_te[k] == y_test[k]).mean() for k in PARTES])),
+        })
+    return pd.DataFrame(linhas)
 
 
 def plotar_matriz_confusao(
@@ -197,7 +130,7 @@ def plotar_matriz_confusao(
         xticklabels=rotulos,
         yticklabels=rotulos,
         ylabel="Rótulo Real (Gabarito)",
-        xlabel="Previsão da Rede Neural",
+        xlabel="Previsão da Árvore de Decisão",
         title=titulo,
     )
     plt.setp(ax.get_xticklabels(), rotation=28, ha="right", rotation_mode="anchor", fontsize=9)
@@ -226,15 +159,33 @@ def plotar_matriz_confusao(
         plt.close(fig)
 
 
-def plotar_curva_loss(hist: pd.DataFrame, caminho_png: str) -> None:
+def plotar_curva_profundidade(curva: pd.DataFrame, caminho_png: str) -> None:
     fig, ax = plt.subplots(figsize=(7.6, 4.3))
-    ax.plot(hist["epoca"], hist["loss_treino"], label="Loss de Treino (80%)", color="#2563eb", linewidth=2.2)
-    ax.plot(hist["epoca"], hist["loss_teste"], label="Loss de Teste (20%)", color="#f59e0b", linewidth=2.2, linestyle="--")
-    ax.set_title("Evolução da Função de Perda (CrossEntropyLoss) — Treino vs. Teste", fontsize=11.5, fontweight="bold")
-    ax.set_xlabel("Época")
-    ax.set_ylabel("Perda Total (soma das 3 saídas)")
+    ax.plot(curva["profundidade"], curva["acc_treino"] * 100, label="Acurácia de Treino (80%)", color="#2563eb", linewidth=2.2, marker="o")
+    ax.plot(curva["profundidade"], curva["acc_teste"] * 100, label="Acurácia de Teste (20%)", color="#f59e0b", linewidth=2.2, linestyle="--", marker="o")
+    if MAX_DEPTH is not None:
+        ax.axvline(MAX_DEPTH, color="#10b981", linestyle=":", linewidth=2, label=f"Profundidade escolhida ({MAX_DEPTH})")
+    ax.set_title("Complexidade da Árvore — Acurácia vs. Profundidade Máxima", fontsize=11.5, fontweight="bold")
+    ax.set_xlabel("Profundidade máxima (max_depth)")
+    ax.set_ylabel("Acurácia exata média das 3 partes (%)")
+    ax.set_xticks(curva["profundidade"])
     ax.grid(True, linestyle=":", alpha=0.6)
     ax.legend(frameon=True)
+    fig.tight_layout()
+    fig.savefig(caminho_png, dpi=160, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+
+def plotar_importancia_features(modelo: Estilista, caminho_png: str, top: int = 8) -> None:
+    """Quais entradas a árvore mais usou para decidir (feature_importances_)."""
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
+    for ax, (parte, arvore) in zip(axes, modelo.arvores.items()):
+        imp = pd.Series(arvore.feature_importances_, index=FEATURES).sort_values(ascending=True).tail(top)
+        ax.barh(imp.index, imp.values * 100, color="#2563eb")
+        ax.set_title(f"Árvore {parte.capitalize()}", fontweight="bold")
+        ax.set_xlabel("Importância (%)")
+        ax.grid(axis="x", linestyle=":", alpha=0.6)
+    fig.suptitle("Importância de cada entrada na decisão das árvores", fontsize=12.5, fontweight="bold")
     fig.tight_layout()
     fig.savefig(caminho_png, dpi=160, bbox_inches="tight", facecolor="white")
     plt.close(fig)
@@ -273,33 +224,23 @@ def avaliar_experimento(
     nome_exp: str,
     descricao_exp: str,
     df: pd.DataFrame,
-    X: torch.Tensor,
+    X: np.ndarray,
     idx_train: np.ndarray,
     idx_test: np.ndarray,
 ):
     X_train, X_test = X[idx_train], X[idx_test]
-    yc_train = torch.tensor(df["y_cima_idx"].values[idx_train], dtype=torch.long)
-    yb_train = torch.tensor(df["y_baixo_idx"].values[idx_train], dtype=torch.long)
-    yk_train = torch.tensor(df["y_casaco_idx"].values[idx_train], dtype=torch.long)
+    y_train, y_test = rotulos(df, idx_train), rotulos(df, idx_test)
 
-    yc_test = torch.tensor(df["y_cima_idx"].values[idx_test], dtype=torch.long)
-    yb_test = torch.tensor(df["y_baixo_idx"].values[idx_test], dtype=torch.long)
-    yk_test = torch.tensor(df["y_casaco_idx"].values[idx_test], dtype=torch.long)
+    modelo = treinar_modelo(X_train, y_train)
+    curva = curva_profundidade(X_train, y_train, X_test, y_test)
 
-    modelo, historico = treinar_modelo(
-        X_train, yc_train, yb_train, yk_train,
-        X_test, yc_test, yb_test, yk_test,
-    )
-
-    modelo.eval()
-    with torch.no_grad():
-        out_c, out_b, out_k = modelo(X_test)
-        pred_c = out_c.argmax(dim=1).numpy()
-        pred_b = out_b.argmax(dim=1).numpy()
-        pred_k = out_k.argmax(dim=1).numpy()
-        conf_c = torch.softmax(out_c, dim=1).max(dim=1).values.numpy()
-        conf_b = torch.softmax(out_b, dim=1).max(dim=1).values.numpy()
-        conf_k = torch.softmax(out_k, dim=1).max(dim=1).values.numpy()
+    previsto = modelo.predict(X_test)
+    confianca = modelo.confianca(X_test)
+    # Converte nomes -> índices do catálogo (usado nas métricas e matrizes de confusão)
+    pred_c = np.array([ROUPAS_CIMA.index(p) for p in previsto["cima"]])
+    pred_b = np.array([ROUPAS_BAIXO.index(p) for p in previsto["baixo"]])
+    pred_k = np.array([ROUPAS_CASACO.index(p) for p in previsto["casaco"]])
+    conf_c, conf_b, conf_k = confianca["cima"], confianca["baixo"], confianca["casaco"]
 
     df_test = df.iloc[idx_test].copy().reset_index(drop=True)
     df_test.insert(0, "id_teste", np.arange(1, len(df_test) + 1))
@@ -360,8 +301,8 @@ def avaliar_experimento(
             "f1_ponderado": round(float(f1_w), 4),
             "adequacao_catalogo": round(float(taxa_valida), 4),
             "look_completo_valido": round(float(df_test["look_completo_valido"].mean()), 4),
-            "loss_treino_final": round(float(historico["loss_treino"].iloc[-1]), 4),
-            "loss_teste_final": round(float(historico["loss_teste"].iloc[-1]), 4),
+            "profundidade_arvore": int(modelo.arvores[nome_saida].get_depth()),
+            "folhas_arvore": int(modelo.arvores[nome_saida].get_n_leaves()),
         })
 
         presentes = sorted(set(y_true.tolist()) | set(y_pred.tolist()))
@@ -394,8 +335,9 @@ def avaliar_experimento(
     textos_report.append(
         f"Look completo válido (3 peças simultâneas permitidas): "
         f"{df_test['look_completo_valido'].mean()*100:.2f}%\n"
-        f"Loss final — Treino: {historico['loss_treino'].iloc[-1]:.4f} | "
-        f"Teste: {historico['loss_teste'].iloc[-1]:.4f}\n"
+        + "Árvores — " + " | ".join(
+            f"{p}: profundidade {a.get_depth()}, {a.get_n_leaves()} folhas" for p, a in modelo.arvores.items()
+        ) + "\n"
     )
 
     colunas_csv = [
@@ -408,7 +350,7 @@ def avaliar_experimento(
 
     return (
         modelo,
-        historico,
+        curva,
         df_test[colunas_csv],
         resumo_linhas,
         por_classe_linhas,
@@ -417,61 +359,63 @@ def avaliar_experimento(
     )
 
 
-def avaliar_casos_fora_do_treino(modelo: NeuralStylist) -> pd.DataFrame:
-    """Testa cenários inéditos / fora das regras para evidenciar limitações honestas (Aula 09)."""
+def avaliar_casos_fora_do_treino(modelo: Estilista) -> pd.DataFrame:
+    """Reteste dos cenários que eram limitações na versão anterior (Aula 09), conferindo se o look é válido."""
     casos = [
-        (32, "male", "Formal", "Lacuna no treino (Calça Social sem regra de calor 'Q')"),
-        (32, "female", "Formal", "Lacuna no treino (Formal feminino sem baixo para calor)"),
-        (10, "male", "Inverno", "Grupo esquecido (estilo no HTML, mas sem regras no treino)"),
-        (28, "female", "Verao", "Grupo esquecido (estilo no HTML, mas sem regras no treino)"),
-        (18, "unisex", "Streetwear", "Grupo esquecido (estilo em brain.py, sem regras no treino)"),
-        (20, "female", "Y2K", "Grupo esquecido (estilo em brain.py, sem regras no treino)"),
-        (-15, "male", "Casual", "Mundo diferente (extrapolação abaixo de -5°C)"),
-        (45, "female", "Casual", "Mundo diferente (extrapolação acima de 35°C)"),
-        (5, "male", "Esportivo", "Lacuna no treino (Esportivo sem regra 'MF' < 10°C)"),
-        (2, "male", "Formal", "Lacuna no treino (Formal sem regra 'MF' < 10°C)"),
+        (32, "male", "Formal", "Antes: lacuna (Formal sem calça para calor 'Q')"),
+        (32, "female", "Formal", "Antes: lacuna (Formal feminino sem baixo para calor)"),
+        (10, "male", "Inverno", "Antes: grupo esquecido (estilo no HTML sem regras)"),
+        (28, "female", "Verao", "Antes: grupo esquecido (estilo no HTML sem regras)"),
+        (18, "unisex", "Streetwear", "Antes: grupo esquecido (estilo sem regras)"),
+        (20, "female", "Y2K", "Antes: grupo esquecido (estilo sem regras)"),
+        (-15, "male", "Casual", "Antes: extrapolação (treino só ia até -5°C)"),
+        (45, "female", "Casual", "Antes: extrapolação (treino só ia até 35°C)"),
+        (5, "male", "Esportivo", "Antes: lacuna (Esportivo sem regra 'MF' < 10°C; sugeria Legging p/ male)"),
+        (2, "male", "Formal", "Antes: lacuna (Formal sem regra 'MF' < 10°C)"),
     ]
 
     linhas = []
-    modelo.eval()
     for temp, gen, est, tipo_limite in casos:
-        with torch.no_grad():
-            oc, ob, ok = modelo(preparar_dados_entrada(temp, gen, est))
-            pc = ROUPAS_CIMA[oc.argmax(1).item()]
-            pb = ROUPAS_BAIXO[ob.argmax(1).item()]
-            pk = ROUPAS_CASACO[ok.argmax(1).item()]
-            cc = float(torch.softmax(oc, dim=1).max().item() * 100)
-            cb = float(torch.softmax(ob, dim=1).max().item() * 100)
-            ck = float(torch.softmax(ok, dim=1).max().item() * 100)
+        entrada = preparar_dados_entrada(temp, gen, est)
+        prev, conf = modelo.predict(entrada), modelo.confianca(entrada)
+        pc, pb, pk = prev["cima"][0], prev["baixo"][0], prev["casaco"][0]
+        cc, cb, ck = (float(conf[p][0] * 100) for p in ("cima", "baixo", "casaco"))
 
         linhas.append({
             "temperatura": temp,
             "genero": gen,
             "estilo": est,
-            "tipo_limitacao": tipo_limite,
+            "situacao_anterior": tipo_limite,
             "prev_cima": pc,
             "conf_cima_pct": round(cc, 1),
             "prev_baixo": pb,
             "conf_baixo_pct": round(cb, 1),
             "prev_casaco": pk,
             "conf_casaco_pct": round(ck, 1),
+            "look_valido": _look_valido(temp, gen, est, pc, pb, pk),
         })
     return pd.DataFrame(linhas)
 
 
+def _look_valido(temp, gen, est, cima, baixo, casaco) -> bool:
+    gab, _ = filtrar(None, temp, gen, est)
+    return cima in gab["cima"] and baixo in gab["baixo"] and (casaco in gab["casaco"] or (casaco == "Nada" and not gab["casaco"]))
+
+
 def main() -> None:
+    global OUT_DIR
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--saida", default=OUT_DIR, help="Pasta onde salvar as evidências (padrão: evidencias_testes/)")
+    OUT_DIR = parser.parse_args().saida
     os.makedirs(OUT_DIR, exist_ok=True)
     agora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     print("Gerando dataset sintético (seed=42)...")
-    df, X = gerar_dataset(N_TENTATIVAS, SEED)
+    df, X = gerar_dataset(SEED)
     total_validos = len(df)
     cenarios_unicos = df["cenario_id"].nunique()
     estilos_treinados = sorted(df["estilo"].unique().tolist())
 
-    modelo_ref = NeuralStylist()
-    total_params = sum(p.numel() for p in modelo_ref.parameters())
-    total_treinaveis = sum(p.numel() for p in modelo_ref.parameters() if p.requires_grad)
 
     # --- EXPERIMENTO 1: 80/20 ALEATÓRIO (train_test_split) ---
     print("Executando Experimento 1: divisão 80/20 aleatória (train_test_split)...")
@@ -479,7 +423,7 @@ def main() -> None:
     idx_tr_aleat, idx_te_aleat = train_test_split(
         todos_idx, test_size=TEST_SIZE, random_state=SEED, shuffle=True
     )
-    modelo_aleat, hist_aleat, df_te_aleat, res_aleat, cls_aleat, txt_aleat, specs_aleat = avaliar_experimento(
+    modelo_aleat, curva_aleat, df_te_aleat, res_aleat, cls_aleat, txt_aleat, specs_aleat = avaliar_experimento(
         "80_20_aleatorio",
         "EXPERIMENTO 1 — DIVISÃO 80/20 ALEATÓRIA (train_test_split)",
         df, X, idx_tr_aleat, idx_te_aleat,
@@ -495,9 +439,17 @@ def main() -> None:
         df, X, idx_tr_grp, idx_te_grp,
     )
 
-    # --- EXPERIMENTO 3: LIMITAÇÕES / CASOS FORA DO TREINO ---
-    print("Executando Experimento 3: casos fora do treino (limitações)...")
+    # --- EXPERIMENTO 3: RETESTE DAS LIMITAÇÕES ANTERIORES ---
+    print("Executando Experimento 3: reteste dos casos que eram limitações...")
     df_limites = avaliar_casos_fora_do_treino(modelo_aleat)
+
+    # --- EXPERIMENTO 4: VALIDAÇÃO EM TODOS OS CENÁRIOS ---
+    print("Executando Experimento 4: validação em todos os cenários possíveis...")
+    taxa_todos, falhas_todos = validar_todos_cenarios(modelo_aleat)
+    n_cenarios_total = (TEMP_MAX - TEMP_MIN + 1) * len(GENEROS) * len(ESTILOS)
+    pd.DataFrame(falhas_todos, columns=["temperatura", "genero", "estilo", "parte", "previsto"]).to_csv(
+        os.path.join(OUT_DIR, "falhas_todos_cenarios.csv"), index=False, encoding="utf-8-sig"
+    )
 
     # --- SALVAR PLANILHAS CSV (utf-8-sig para Excel com acentos corretos) ---
     df_resumo = pd.DataFrame(res_aleat + res_grp)
@@ -514,11 +466,12 @@ def main() -> None:
     linha_log = pd.DataFrame([{
         "data_hora": agora,
         "seed": SEED,
-        "n_tentativas": N_TENTATIVAS,
+        "n_tentativas": N_EXEMPLOS,
         "n_registros_validos": total_validos,
         "cenarios_unicos": cenarios_unicos,
-        "epocas": EPOCHS,
-        "learning_rate": LEARNING_RATE,
+        "modelo": "DecisionTreeClassifier",
+        "max_depth": MAX_DEPTH,
+        "min_samples_leaf": MIN_SAMPLES_LEAF,
         "acc_cima_80_20": res_aleat[0]["acuracia_exata"],
         "acc_baixo_80_20": res_aleat[1]["acuracia_exata"],
         "acc_casaco_80_20": res_aleat[2]["acuracia_exata"],
@@ -527,6 +480,7 @@ def main() -> None:
         "acc_baixo_sem_leakage": res_grp[1]["acuracia_exata"],
         "acc_casaco_sem_leakage": res_grp[2]["acuracia_exata"],
         "look_valido_sem_leakage": res_grp[0]["look_completo_valido"],
+        "look_valido_todos_cenarios": round(taxa_todos, 4),
     }])
     linha_log.to_csv(
         log_path,
@@ -537,7 +491,7 @@ def main() -> None:
     )
 
     # --- SALVAR GRÁFICOS PNG ---
-    print("Gerando gráficos PNG (matrizes de confusão, perda e comparativo)...")
+    print("Gerando gráficos PNG (matrizes de confusão, complexidade e comparativo)...")
     for nome_saida, y_true, y_pred, catalogo, _ in specs_aleat:
         plotar_matriz_confusao(
             y_true,
@@ -547,7 +501,7 @@ def main() -> None:
             os.path.join(OUT_DIR, f"matriz_confusao_{nome_saida}.png"),
         )
 
-    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.2))
+    fig, axes = plt.subplots(1, 3, figsize=(30, 10))
     for ax, (nome_saida, y_true, y_pred, catalogo, _) in zip(axes, specs_grp):
         plotar_matriz_confusao(
             y_true,
@@ -562,26 +516,30 @@ def main() -> None:
     fig.savefig(os.path.join(OUT_DIR, "matrizes_confusao_sem_leakage.png"), dpi=160, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
-    plotar_curva_loss(hist_aleat, os.path.join(OUT_DIR, "curva_treinamento_loss.png"))
+    plotar_curva_profundidade(curva_aleat, os.path.join(OUT_DIR, "curva_profundidade_arvore.png"))
+    plotar_importancia_features(modelo_aleat, os.path.join(OUT_DIR, "importancia_features.png"))
     plotar_comparativo(df_resumo, os.path.join(OUT_DIR, "comparativo_metricas.png"))
 
     # --- SALVAR RELATÓRIO TEXTUAL COMPLETO ---
     cabecalho = (
-        f"RELATÓRIO DE AVALIAÇÃO — WARDROBE IA (NeuralStylist)\n"
+        f"RELATÓRIO DE AVALIAÇÃO — WARDROBE IA (Árvores de Decisão / scikit-learn)\n"
         f"Data/Hora da execução: {agora}\n"
-        f"Seed: {SEED} | Épocas: {EPOCHS} | Learning Rate (Adam): {LEARNING_RATE} | Split: 80% treino / 20% teste\n"
-        f"Tentativas geradas: {N_TENTATIVAS} | Registros válidos aproveitados: {total_validos} ({total_validos/N_TENTATIVAS*100:.1f}%)\n"
+        f"Seed: {SEED} | max_depth: {MAX_DEPTH} | min_samples_leaf: {MIN_SAMPLES_LEAF} | Split: 80% treino / 20% teste\n"
+        f"Exemplos gerados: {N_EXEMPLOS} | Registros válidos aproveitados: {total_validos} ({total_validos/N_EXEMPLOS*100:.1f}%)\n"
+        f"Faixa de temperatura do treino: {TEMP_MIN}°C a {TEMP_MAX}°C (mesma faixa aceita pela API)\n"
         f"Combinações únicas (temp, gênero, estilo): {cenarios_unicos}\n"
         f"Estilos presentes no treino ({len(estilos_treinados)}/{len(ESTILOS)}): {', '.join(estilos_treinados)}\n"
-        f"Total de parâmetros da rede NeuralStylist: {total_params:,} (treináveis: {total_treinaveis:,})\n"
+        f"Entradas (features): {len(FEATURES)} — temperatura + {len(GENEROS)} gêneros + {len(ESTILOS)} estilos (one-hot)\n"
         f"\nNOTA IMPORTANTE SOBRE ACURÁCIA EXATA vs. ADEQUAÇÃO AO CATÁLOGO:\n"
         f"Quando uma combinação possui 2+ peças válidas (ex.: Casual a 12°C aceita Moletom Hoodie ou Jaqueta Jeans),\n"
-        f"train_brain.py sorteia uma aleatoriamente (50%/50%). Logo, a acurácia exata contra o rótulo sorteado\n"
+        f"app/ml/treino.py sorteia uma aleatoriamente (50%/50%). Logo, a acurácia exata contra o rótulo sorteado\n"
         f"penaliza escolhas igualmente corretas. Por isso reportamos ambas as métricas.\n"
+        f"\nVALIDAÇÃO EM TODOS OS CENÁRIOS (Experimento 4): {taxa_todos*100:.2f}% dos {n_cenarios_total} looks possíveis "
+        f"respeitam o catálogo de regras ({len(falhas_todos)} peças inválidas).\n"
     )
     bloco_limites = (
         f"\n{'='*72}\n"
-        f"EXPERIMENTO 3 — CASOS FORA DO TREINO / LIMITAÇÕES (Aula 09)\n"
+        f"EXPERIMENTO 3 — RETESTE DOS CASOS QUE ERAM LIMITAÇÕES (Aula 09)\n"
         f"{'='*72}\n"
         f"{df_limites.to_string(index=False)}\n"
     )

@@ -1,14 +1,10 @@
 import requests
-import pandas as pd
-import numpy as np
-import os
-from dotenv import load_dotenv
 
-env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
-load_dotenv(env_path)
-API_KEY = os.getenv("API_KEY")
+from app import config
 
-def obter_dados_clima(local="Curitiba"):
+def obter_dados_clima(local=None):
+    local = local or config.CIDADE_PADRAO
+    API_KEY = config.API_KEY
     if not API_KEY:
         return None
     url_current = "https://api.openweathermap.org/data/2.5/weather"

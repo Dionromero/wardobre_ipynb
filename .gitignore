@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Segredos
+.env
+
+# Editores / SO
+.idea/
+.DS_Store
+
+# Votos dos usuários (dados de uso, não versionar)
+BACKEND/data/
+
+# Modelo treinado: gerado automaticamente no 1º uso e retreinado a cada voto
+BACKEND/models/*.joblib
