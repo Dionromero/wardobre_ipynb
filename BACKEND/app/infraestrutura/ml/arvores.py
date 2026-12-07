@@ -5,34 +5,19 @@ Como funciona, em resumo:
   - Cada árvore aprende perguntas do tipo "temperatura <= 14.5?" ou "estilo é Formal?"
     e, no fim do caminho (folha), responde qual peça usar.
   - Diferente de uma rede neural, dá para LER as regras aprendidas (ver scripts/visualizar_arvore.py).
+
+Implementa a porta app.dominio.recomendacao.portas.Estilista (prever / explicar).
 """
 import numpy as np
 from sklearn.tree import DecisionTreeClassifier
 
-ROUPAS_CIMA = [
-    "Camiseta Básica", "Camiseta Oversized", "Camiseta Dry", "Regata Sport",
-    "Camisa Social", "Suéter", "Top Cropped", "Blusa de Seda", "Camisa Polo",
-    "Camisa Jeans", "Bata Estampada", "Camisa Xadrez", "Top de Brilho"
-]
+from app.dominio.vestuario import ESTILOS, GENEROS, NADA, PECAS_POR_PARTE, Cenario, Look
 
-ROUPAS_BAIXO = [
-    "Jeans Reto", "Jeans Rasgado", "Calça Cargo", "Calça Social", "Legging",
-    "Short Esportivo", "Saia Mídi", "Saia Plissada", "Calça Jogger",
-    "Short Jeans", "Calça de Couro", "Calça Wide Leg", "Saia Longa",
-    "Minissaia", "Bermuda", "Calça Chino", "Calça Grossa"
-]
-
-ROUPAS_CASACO = [
-    "Nada", "Moletom Hoodie", "Jaqueta Jeans", "Blazer", "Jaqueta Sport",
-    "Sobretudo", "Cardigan", "Jaqueta Bomber", "Jaqueta de Couro",
-    "Jaqueta Curta", "Jaqueta Utilitária", "Jaqueta de Pelo", "Trench Coat"
-]
-
-ESTILOS = ["Casual", "Formal", "Esportivo", "Inverno", "Verao", "Streetwear", "Minimalista", "Vintage", "Y2K", "Boho", "Grunge", "Preppy", "Glam", "Workwear"]
-GENEROS = ["male", "female", "unisex"]
-
-# Uma árvore para cada parte do look, com o catálogo de peças possíveis.
-PARTES = {"cima": ROUPAS_CIMA, "baixo": ROUPAS_BAIXO, "casaco": ROUPAS_CASACO}
+# Catálogo de respostas de cada árvore (vem do domínio).
+PARTES = PECAS_POR_PARTE
+ROUPAS_CIMA = PECAS_POR_PARTE["cima"]
+ROUPAS_BAIXO = PECAS_POR_PARTE["baixo"]
+ROUPAS_CASACO = PECAS_POR_PARTE["casaco"]
 
 # Nome de cada coluna da entrada (aparece nas regras da árvore).
 FEATURES = ["temperatura"] + [f"genero_{g}" for g in GENEROS] + [f"estilo_{e}" for e in ESTILOS]
@@ -54,7 +39,11 @@ def preparar_dados_entrada(temp, genero, estilo):
     return np.array([[float(temp)] + g_vec + s_vec], dtype=float)
 
 
-class Estilista:
+def _entrada(cenario: Cenario):
+    return preparar_dados_entrada(cenario.temperatura, cenario.genero, cenario.estilo)
+
+
+class ArvoresEstilista:
     """Agrupa as três árvores de decisão (cima, baixo e casaco)."""
 
     def __init__(self, max_depth=MAX_DEPTH, min_samples_leaf=MIN_SAMPLES_LEAF, seed=SEED):
@@ -64,6 +53,8 @@ class Estilista:
             )
             for parte in PARTES
         }
+
+    # --- API numérica (treino e scripts de avaliação) ---
 
     def fit(self, X, y_por_parte):
         """X: matriz de entradas; y_por_parte: {"cima": [...nomes...], "baixo": [...], "casaco": [...]}"""
@@ -79,12 +70,23 @@ class Estilista:
         """Percentual dos exemplos de treino, na folha alcançada, que tinham a peça prevista."""
         return {parte: arvore.predict_proba(X).max(axis=1) for parte, arvore in self.arvores.items()}
 
-    def explicar(self, temp, genero, estilo):
+    # --- Porta Estilista (domínio) ---
+
+    def prever(self, cenario: Cenario) -> Look:
+        previsao = self.predict(_entrada(cenario))
+        casaco = str(previsao["casaco"][0])
+        return Look(
+            cima=str(previsao["cima"][0]),
+            baixo=str(previsao["baixo"][0]),
+            casaco=None if casaco == NADA else casaco,
+        )
+
+    def explicar(self, cenario: Cenario) -> dict[str, list[str]]:
         """Caminho da decisão: as perguntas que cada árvore fez para este cenário.
 
         Retorna {"cima": ["estilo é Formal", "temperatura > 21.5", ...], ...}
         """
-        entrada = preparar_dados_entrada(temp, genero, estilo)
+        entrada = _entrada(cenario)
         caminhos = {}
         for parte, arvore in self.arvores.items():
             estrutura = arvore.tree_

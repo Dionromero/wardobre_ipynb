@@ -35,21 +35,19 @@ from sklearn.model_selection import GroupShuffleSplit, train_test_split
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.config import EVIDENCIAS_DIR  # noqa: E402
-from app.ml.modelo import (  # noqa: E402
-    ESTILOS,
+from app.dominio.vestuario import ESTILOS, GENEROS, TEMP_MAX, TEMP_MIN, Cenario, peca_valida, pecas_validas  # noqa: E402
+from app.infraestrutura.ml.arvores import (  # noqa: E402
     FEATURES,
-    GENEROS,
     MAX_DEPTH,
     MIN_SAMPLES_LEAF,
     PARTES,
     ROUPAS_BAIXO,
     ROUPAS_CASACO,
     ROUPAS_CIMA,
-    Estilista,
     preparar_dados_entrada,
 )
-from app.ml.regras import filtrar  # noqa: E402
-from app.ml.treino import N_EXEMPLOS, TEMP_MAX, TEMP_MIN, gerar_exemplos, validar_todos_cenarios  # noqa: E402
+from app.infraestrutura.ml.arvores import ArvoresEstilista as Estilista  # noqa: E402
+from app.infraestrutura.ml.treino import N_EXEMPLOS, gerar_exemplos, validar_todos_cenarios  # noqa: E402
 
 # --- CONFIGURAÇÕES DO EXPERIMENTO ---
 SEED = 42
@@ -65,7 +63,7 @@ def fixar_sementes(seed: int = SEED) -> None:
 
 
 def gerar_dataset(seed: int = SEED):
-    """Mesmo gerador de app/ml/treino.py (com seed fixa), acrescido dos índices das peças."""
+    """Mesmo gerador de app/infraestrutura/ml/treino.py (com seed fixa), acrescido dos índices das peças."""
     X, df = gerar_exemplos(N_EXEMPLOS, seed)
     df["y_cima_idx"] = [ROUPAS_CIMA.index(p) for p in df["real_cima"]]
     df["y_baixo_idx"] = [ROUPAS_BAIXO.index(p) for p in df["real_baixo"]]
@@ -398,8 +396,8 @@ def avaliar_casos_fora_do_treino(modelo: Estilista) -> pd.DataFrame:
 
 
 def _look_valido(temp, gen, est, cima, baixo, casaco) -> bool:
-    gab, _ = filtrar(None, temp, gen, est)
-    return cima in gab["cima"] and baixo in gab["baixo"] and (casaco in gab["casaco"] or (casaco == "Nada" and not gab["casaco"]))
+    validas = pecas_validas(Cenario(temp, gen, est))
+    return all(peca_valida(validas, parte, peca) for parte, peca in (("cima", cima), ("baixo", baixo), ("casaco", casaco)))
 
 
 def main() -> None:
@@ -532,7 +530,7 @@ def main() -> None:
         f"Entradas (features): {len(FEATURES)} — temperatura + {len(GENEROS)} gêneros + {len(ESTILOS)} estilos (one-hot)\n"
         f"\nNOTA IMPORTANTE SOBRE ACURÁCIA EXATA vs. ADEQUAÇÃO AO CATÁLOGO:\n"
         f"Quando uma combinação possui 2+ peças válidas (ex.: Casual a 12°C aceita Moletom Hoodie ou Jaqueta Jeans),\n"
-        f"app/ml/treino.py sorteia uma aleatoriamente (50%/50%). Logo, a acurácia exata contra o rótulo sorteado\n"
+        f"app/infraestrutura/ml/treino.py sorteia uma aleatoriamente (50%/50%). Logo, a acurácia exata contra o rótulo sorteado\n"
         f"penaliza escolhas igualmente corretas. Por isso reportamos ambas as métricas.\n"
         f"\nVALIDAÇÃO EM TODOS OS CENÁRIOS (Experimento 4): {taxa_todos*100:.2f}% dos {n_cenarios_total} looks possíveis "
         f"respeitam o catálogo de regras ({len(falhas_todos)} peças inválidas).\n"

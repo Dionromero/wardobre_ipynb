@@ -16,3 +16,11 @@ BACKEND/data/
 
 # Modelo treinado: gerado automaticamente no 1º uso e retreinado a cada voto
 BACKEND/models/*.joblib
+
+# Frontend (Vite)
+FRONTEND/node_modules/
+FRONTEND/dist/
+FRONTEND/.env
+
+# Testes
+.pytest_cache/

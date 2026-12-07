@@ -1,21 +1,34 @@
+"""Provedor de clima: OpenWeatherMap (implementa a porta ProvedorClima do domínio)."""
 import requests
 
-from app import config
+URL_ATUAL = "https://api.openweathermap.org/data/2.5/weather"
+URL_PREVISAO = "https://api.openweathermap.org/data/2.5/forecast"
 
-def obter_dados_clima(local=None):
-    local = local or config.CIDADE_PADRAO
-    API_KEY = config.API_KEY
-    if not API_KEY:
-        return None
-    url_current = "https://api.openweathermap.org/data/2.5/weather"
-    url_forecast = "https://api.openweathermap.org/data/2.5/forecast"
-    params = {"appid": API_KEY, "q": local, "units": "metric", "lang": "pt_br"}
+
+class ClimaOpenWeather:
+    def __init__(self, api_key: str | None, cidade_padrao: str):
+        self.api_key = api_key
+        self.cidade_padrao = cidade_padrao
+
+    @property
+    def configurado(self) -> bool:
+        return bool(self.api_key)
+
+    def previsao(self, local: str | None = None) -> dict | None:
+        """Clima atual + próximas horas no formato que o frontend usa, ou None se falhar."""
+        if not self.configurado:
+            return None
+        return _consultar(self.api_key, local or self.cidade_padrao)
+
+
+def _consultar(api_key: str, local: str) -> dict | None:
+    params = {"appid": api_key, "q": local, "units": "metric", "lang": "pt_br"}
     try:
-        r_curr = requests.get(url_current, params=params, timeout=5)
+        r_curr = requests.get(URL_ATUAL, params=params, timeout=5)
         r_curr.raise_for_status()
         curr = r_curr.json()
 
-        r_fore = requests.get(url_forecast, params={**params, "cnt": 8}, timeout=5)
+        r_fore = requests.get(URL_PREVISAO, params={**params, "cnt": 8}, timeout=5)
         r_fore.raise_for_status()
         fore = r_fore.json()
 

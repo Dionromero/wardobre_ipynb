@@ -1,26 +1,17 @@
-"""Wardrobe IA: app factory do Flask."""
-from flask import Flask
-from flask_cors import CORS
+"""Wardrobe IA: backend organizado em camadas (Domain-Driven Design).
 
-from app import config
+    interfaces/      HTTP (Flask)                 -> traduz requisições em chamadas de casos de uso
+    aplicacao/       casos de uso                 -> orquestra domínio e portas
+    dominio/         regras de negócio (puras)    -> catálogo, cenário, look, votos
+    infraestrutura/  scikit-learn, CSV, APIs      -> implementa as portas do domínio
+    container.py     raiz de composição           -> liga cada porta à implementação
+
+Dependências sempre apontam para dentro: interfaces -> aplicacao -> dominio <- infraestrutura.
+"""
 
 
-def create_app() -> Flask:
-    app = Flask(__name__)
-    CORS(app, resources={r"/*": {"origins": config.CORS_ORIGINS}})
+def create_app(*args, **kwargs):
+    """Atalho para app.interfaces.http.create_app (usado por main.py e pelo gunicorn)."""
+    from app.interfaces.http import create_app as _create_app
 
-    from app.routes.clima import clima_bp
-    from app.routes.feedback import feedback_bp
-    from app.routes.recomendacoes import recomendacoes_bp
-    from app.routes.roupas import roupas_bp
-
-    app.register_blueprint(recomendacoes_bp, url_prefix="/recomendar")
-    app.register_blueprint(clima_bp, url_prefix="/api/clima")
-    app.register_blueprint(roupas_bp, url_prefix="/api/clothes")
-    app.register_blueprint(feedback_bp, url_prefix="/api/feedback")
-
-    @app.route("/")
-    def home():
-        return "<h1>Servidor Neural Online </h1>"
-
-    return app
+    return _create_app(*args, **kwargs)

@@ -13,6 +13,8 @@ EVIDENCIAS_DIR = BACKEND_DIR / "evidencias_testes"
 
 load_dotenv(BACKEND_DIR / ".env")
 
+# Clima real: WeatherAPI.com (preferida) ou OpenWeatherMap (API_KEY).
+WEATHERAPI_KEY = os.getenv("WEATHERAPI_KEY")
 API_KEY = os.getenv("API_KEY")
 MODEL_PATH = Path(os.getenv("MODEL_PATH", MODELS_DIR / "estilista_arvore.joblib"))
 CIDADE_PADRAO = os.getenv("CIDADE_PADRAO", "Curitiba")
@@ -21,7 +23,9 @@ CORS_ORIGINS = os.getenv("CORS_ORIGINS", "*")
 DEBUG = os.getenv("FLASK_DEBUG", "1") == "1"
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "5000"))
-# Desative (USAR_DATASET_IMAGENS=0) para não acessar o Hugging Face.
+# Fotos das peças baixadas por scripts/baixar_fotos.py (servidas em /fotos/...).
+FOTOS_DIR = Path(os.getenv("FOTOS_DIR", DATA_DIR / "fotos"))
+# Desative (USAR_DATASET_IMAGENS=0) para não acessar o Hugging Face quando faltar foto no cache.
 USAR_DATASET_IMAGENS = os.getenv("USAR_DATASET_IMAGENS", "1") == "1"
 # Votos 👍/👎 dos usuários (anônimos) e retreino automático após cada voto.
 FEEDBACK_PATH = Path(os.getenv("FEEDBACK_PATH", DATA_DIR / "feedback.csv"))

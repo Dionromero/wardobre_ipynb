@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# Testes (pytest tests/)
+pytest~=9.0

@@ -1,264 +1,173 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wardrobe AI</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = { 
-            theme: { 
-                extend: { 
-                    fontFamily: { sans: ['Inter', 'sans-serif'] }, 
-                    animation: { 'fade-in-up': 'fadeInUp 0.8s ease-out forwards' }, 
-                    keyframes: { fadeInUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } } } 
-                } 
-            } 
-        }
-    </script>
-    <style> 
-        .no-scrollbar::-webkit-scrollbar { display: none; } 
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; } 
-        /* Corrige fundo das opções no Windows/Chrome */
-        select option { background-color: #0f172a; color: white; }
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2e3b2b">
+  <title>Wardrobe</title>
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=zodiak@400,500,700,401&f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+  <script type="module" src="/src/interface/paginas/home.ts"></script>
 </head>
-<body class="bg-[#0b1121] text-slate-200 h-screen flex overflow-hidden selection:bg-blue-500 selection:text-white">
+<body class="min-h-screen bg-areia font-sans text-tinta antialiased lg:grid lg:h-screen lg:grid-cols-[20rem_1fr] lg:overflow-hidden">
 
-    <aside class="w-96 bg-[#0f172a] text-white flex flex-col shadow-2xl z-50 relative overflow-hidden hidden md:flex border-r border-slate-800">
-        <div class="absolute top-[-10%] left-[-10%] w-64 h-64 bg-blue-600/20 rounded-full blur-[80px] pointer-events-none"></div>
-        <div class="absolute bottom-[-10%] right-[-10%] w-64 h-64 bg-purple-600/20 rounded-full blur-[80px] pointer-events-none"></div>
+  <!-- Clima: coluna verde no desktop, faixa no topo no celular -->
+  <aside class="bg-floresta text-linho" aria-labelledby="sidebarRotulo">
+    <div class="flex h-full flex-col px-6 py-6 lg:px-8 lg:py-10">
+      <p class="flex items-center gap-2 text-sm text-broto/80">
+        <span id="sidebarPonto" class="inline-block h-1.5 w-1.5 rounded-full bg-salvia" aria-hidden="true"></span>
+        <span id="sidebarRotulo">Agora em</span>
+      </p>
+      <p class="mt-1 font-display text-3xl font-medium lg:text-4xl">Curitiba</p>
+      <p id="climaData" class="mt-1 text-sm first-letter:uppercase text-broto/80">--</p>
 
-        <div class="p-8 relative z-10 flex flex-col h-full">
-            <div class="flex justify-between items-end mb-8">
-                <div>
-                    <h2 id="sidebarClimaLabel" class="text-[10px] font-bold text-blue-400 tracking-[0.2em] uppercase mb-1">Localização Atual</h2>
-                    <h1 class="text-3xl font-black text-white tracking-tight flex items-center gap-2">
-                        Curitiba
-                        <span id="sidebarStatusDot" class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                    </h1>
-                </div>
-                <div class="bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700"><p class="text-xs font-medium text-slate-300" id="dataHoje">--/--</p></div>
-            </div>
+      <div class="mt-6 flex items-end justify-between gap-4 border-t border-linho/15 pt-6 lg:mt-10">
+        <p class="font-display leading-none" aria-label="Temperatura">
+          <span id="climaTemp" class="text-7xl font-normal tracking-tight lg:text-8xl">--</span><span class="align-top text-3xl text-broto/70 lg:text-4xl">°</span>
+        </p>
+        <span id="climaIcone" class="mb-2 text-broto" aria-hidden="true"></span>
+      </div>
+      <p id="climaCondicao" class="mt-3 font-display text-lg italic text-broto">Lendo o céu…</p>
 
-            <div class="relative bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/50 p-6 rounded-[2rem] shadow-xl mb-8 overflow-hidden group hover:border-blue-500/30 transition-all duration-500">
-                <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl -mr-10 -mt-10 group-hover:bg-blue-500/20 transition-all duration-500"></div>
-                <div class="flex items-center justify-between relative z-10">
-                    <div class="flex items-start">
-                        <span id="tempDestaque" class="text-7xl font-black text-white tracking-tighter drop-shadow-lg">--</span>
-                        <span class="text-3xl text-blue-400 mt-2 font-light">°</span>
-                    </div>
-                    <div class="text-right flex flex-col items-end">
-                        <div id="iconDestaque" class="text-4xl mb-1 filter drop-shadow-md">☁️</div>
-                        <p id="condicaoDestaque" class="text-sm font-medium text-blue-100">Carregando...</p>
-                    </div>
-                </div>
-                <div class="mt-6 flex justify-between items-center pt-4 border-t border-white/5">
-                    <div class="flex items-center gap-2 text-xs font-medium text-slate-400"><span class="bg-slate-950/50 p-1.5 rounded-lg">💧 <span id="detalheUmid">--%</span></span></div>
-                    <div class="flex items-center gap-2 text-xs font-medium text-slate-400"><span class="bg-slate-950/50 p-1.5 rounded-lg">☔ <span id="detalheChuvaHero">--%</span></span></div>
-                </div>
-            </div>
+      <dl class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm bg-linho/15 text-sm">
+        <div class="bg-floresta py-2 pr-3"><dt class="text-broto/70">Umidade</dt><dd id="climaUmidade" class="mt-0.5 text-base font-medium">--%</dd></div>
+        <div class="bg-floresta py-2 pl-3"><dt class="text-broto/70">Chance de chuva</dt><dd id="climaChuva" class="mt-0.5 text-base font-medium">--%</dd></div>
+      </dl>
 
-            <button id="btnToggleClima" class="w-full flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-widest hover:text-white transition-all duration-300 py-4 group border-b border-slate-800 mb-2">
-                <span>Previsão Horária</span>
-                <div class="bg-slate-800 group-hover:bg-blue-600 rounded-full p-1 transition-colors">
-                    <svg id="setaToggle" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-300 group-hover:text-white transition-transform duration-300 transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-                </div>
-            </button>
+      <button id="btnPrevisao" type="button" aria-expanded="false" aria-controls="painelPrevisao" hidden
+        class="group mt-8 flex w-full items-center justify-between border-b border-linho/15 pb-3 text-left text-sm font-medium text-linho transition-colors hover:text-broto">
+        <span>Próximas horas</span>
+        <svg class="h-3.5 w-3.5 transition-transform group-aria-expanded:rotate-180" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg>
+      </button>
+      <div id="painelPrevisao" hidden class="min-h-0 flex-1 overflow-y-auto scrollbar-fina">
+        <table class="w-full text-sm tabular-nums">
+          <caption class="sr-only">Previsão por hora</caption>
+          <thead class="sr-only">
+            <tr><th scope="col">Hora</th><th scope="col">Céu</th><th scope="col">Temperatura</th><th scope="col">Chance de chuva</th></tr>
+          </thead>
+          <tbody id="previsaoCorpo"></tbody>
+        </table>
+      </div>
 
-            <div id="containerTabela" class="flex-1 overflow-hidden transition-all duration-500 ease-in-out max-h-0 opacity-0">
-                <div class="pt-2 pb-4 pr-2 h-full overflow-y-auto custom-scrollbar">
-                    <table class="w-full text-sm text-left border-collapse" id="tabelaClima">
-                        <thead class="text-[10px] text-slate-500 uppercase sticky top-0 bg-[#0f172a] z-20 font-bold tracking-wider">
-                            <tr><th class="py-3 px-2">Hora</th><th class="py-3 px-2 text-center">Céu</th><th class="py-3 px-2 font-bold text-white text-right">Temp</th><th class="py-3 px-2 text-center">Chuva</th></tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-800/50 text-xs font-medium text-slate-300"></tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="mt-auto pt-6 text-center"><p class="text-[10px] text-slate-600">Powered by Wardrobe IA · Árvore de Decisão</p></div>
+      <p class="mt-auto hidden pt-8 text-xs leading-relaxed text-broto/60 lg:block">Dados de clima da WeatherAPI, atualizados a cada look montado.</p>
+    </div>
+  </aside>
+
+  <main class="flex min-w-0 flex-col lg:overflow-y-auto">
+    <header class="flex items-center justify-between px-6 py-5 lg:px-14">
+      <a href="/" class="font-display text-2xl font-medium tracking-tight text-floresta">Wardrobe</a>
+      <nav class="flex gap-6 text-sm" aria-label="Principal">
+        <a href="/" aria-current="page" class="border-b border-floresta pb-0.5 font-medium text-floresta">Montar look</a>
+        <a href="/cadastro.html" class="border-b border-transparent pb-0.5 text-grafite transition-colors hover:border-costura hover:text-tinta">Cadastrar peça</a>
+      </nav>
+    </header>
+
+    <div class="mx-auto w-full max-w-5xl flex-1 px-6 pb-16 pt-6 lg:px-14 lg:pt-12">
+      <h1 class="max-w-[16ch] font-display text-5xl font-normal leading-[1.05] tracking-tight text-floresta md:text-6xl">O que vestir hoje</h1>
+      <p class="mt-4 max-w-[52ch] text-lg leading-relaxed text-grafite">Escolha para quem é o look e o estilo. As peças saem do clima de agora, e cada voto seu ajusta as próximas sugestões.</p>
+
+      <!-- O formulário é lido como uma frase: "Look masculino, no estilo casual." -->
+      <form id="formLook" class="mt-10 flex flex-col gap-6 border-y border-costura py-6 md:flex-row md:items-center md:justify-between">
+        <p class="flex flex-wrap items-baseline gap-x-3 gap-y-2 font-display text-2xl text-tinta md:text-3xl">
+          <span>Look</span>
+          <label>
+            <span class="sr-only">Gênero</span>
+            <select id="generoSelect" class="select-seta cursor-pointer appearance-none border-b border-floresta bg-transparent pb-0.5 font-display italic text-floresta outline-none hover:border-salvia">
+              <option value="male">masculino</option>
+              <option value="female">feminino</option>
+              <option value="unisex">unissex</option>
+            </select>
+          </label>
+          <span>no estilo</span>
+          <label>
+            <span class="sr-only">Estilo</span>
+            <select id="estiloSelect" class="select-seta cursor-pointer appearance-none border-b border-floresta bg-transparent pb-0.5 font-display italic text-floresta outline-none hover:border-salvia">
+              <option value="Casual">casual</option>
+              <option value="Formal">formal</option>
+              <option value="Esportivo">esportivo</option>
+              <option value="Inverno">de inverno</option>
+              <option value="Verao">de verão</option>
+              <option value="Streetwear">streetwear</option>
+              <option value="Minimalista">minimalista</option>
+              <option value="Vintage">vintage</option>
+              <option value="Y2K">Y2K</option>
+              <option value="Boho">boho</option>
+              <option value="Grunge">grunge</option>
+              <option value="Preppy">preppy</option>
+              <option value="Glam">glam</option>
+              <option value="Workwear">workwear</option>
+            </select>
+          </label>
+        </p>
+        <button id="btnGerar" type="submit" class="shrink-0 rounded-full bg-floresta px-8 py-3.5 text-sm font-medium text-linho transition-colors hover:bg-floresta-clara active:bg-tinta disabled:cursor-wait disabled:opacity-70">
+          <span id="btnGerarRotulo">Montar look</span>
+        </button>
+      </form>
+
+      <section id="secaoSimulacao" aria-labelledby="tituloSimulacao" class="mt-4 rounded-sm px-0 py-3 transition-colors">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-baseline gap-3">
+            <h2 id="tituloSimulacao" class="text-sm font-medium text-tinta">Testar outra temperatura</h2>
+            <span id="simulacaoStatus" class="text-sm text-grafite">Usando o clima de agora</span>
+          </div>
+          <label class="inline-flex cursor-pointer select-none items-center gap-3 text-sm text-grafite">
+            <span>Simular</span>
+            <input type="checkbox" id="toggleSimulacao" class="peer sr-only">
+            <span class="relative h-5 w-9 rounded-full border border-costura bg-linho transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-3.5 after:w-3.5 after:rounded-full after:bg-costura after:transition-transform peer-checked:border-floresta peer-checked:bg-floresta peer-checked:after:translate-x-4 peer-checked:after:bg-linho peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-floresta"></span>
+          </label>
         </div>
-    </aside>
 
-    <main class="flex-1 flex flex-col relative overflow-y-auto bg-[#0b1121]">
-        <header class="bg-[#0f172a]/70 backdrop-blur-md sticky top-0 z-20 px-8 py-5 flex justify-between items-center border-b border-slate-800/50">
-            <div class="font-bold text-xl tracking-tight text-white">
-                Wardrobe<span class="text-blue-500">IA</span> 
+        <div id="controlesSimulacao" class="mt-4 grid grid-cols-1 items-end gap-x-8 gap-y-4 opacity-60 transition-opacity md:grid-cols-[14rem_1fr_6rem]">
+          <label class="block">
+            <span class="mb-1.5 block text-xs text-grafite">Cenário</span>
+            <select id="presetTemp" class="select-seta w-full cursor-pointer appearance-none border-b border-costura bg-transparent py-1.5 text-sm text-tinta outline-none hover:border-floresta">
+              <option value="real">Clima de agora (Curitiba)</option>
+              <option value="5">Muito frio, 5 °C</option>
+              <option value="12">Frio, 12 °C</option>
+              <option value="18">Ameno, 18 °C</option>
+              <option value="25">Quente, 25 °C</option>
+              <option value="32">Calor intenso, 32 °C</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </label>
+
+          <div>
+            <div class="mb-1.5 flex items-baseline justify-between">
+              <label for="tempSlider" class="text-xs text-grafite">Temperatura, de −20 °C a 50 °C</label>
+              <span id="simulacaoFaixa" class="text-xs font-medium text-floresta">Ameno</span>
             </div>
-            <nav class="flex gap-4">
-                <a href="index.html" class="px-4 py-2 text-xs font-bold text-blue-400 bg-blue-500/10 rounded-full border border-blue-500/20 transition">Home</a>
-                <a href="cadastro.html" class="px-4 py-2 text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 rounded-full transition"></a>
-            </nav>
-        </header>
+            <input id="tempSlider" type="range" min="-20" max="50" step="1" value="18" class="w-full cursor-pointer">
+          </div>
 
-        <div class="flex-1 flex justify-center p-6 md:p-8 relative">
-            <div class="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-blue-600/5 rounded-full blur-[120px] pointer-events-none"></div>
-
-            <div class="w-full max-w-6xl text-center animate-fade-in-up relative z-10 my-auto">
-                <h1 class="text-4xl md:text-5xl font-black text-white mb-4 tracking-tight drop-shadow-lg">
-                    Seu Estilista <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Inteligente</span>
-                </h1>
-                <p class="text-lg text-slate-400 mb-8 max-w-2xl mx-auto">A IA analisa o clima e seleciona o SWAG perfeito do seu guarda-roupa.</p>
-
-                <div class="bg-slate-800/40 backdrop-blur-xl border border-white/10 p-2 rounded-[2rem] shadow-2xl flex flex-col md:flex-row items-center gap-2 mb-5 max-w-4xl mx-auto">
-                    
-                    <div class="relative w-full md:w-auto flex-1 group">
-                        <div class="absolute left-6 top-3 text-[9px] font-bold text-slate-500 uppercase tracking-widest pointer-events-none group-hover:text-blue-400 transition-colors">Gênero</div>
-                        <select id="generoSelect" class="w-full appearance-none bg-slate-900/50 hover:bg-slate-900 border border-transparent hover:border-slate-700 text-white font-bold text-sm pt-8 pb-3 px-6 rounded-[1.5rem] cursor-pointer outline-none focus:ring-2 focus:ring-blue-500/50 transition-all h-[64px]">
-                            <option value="male">Masculino</option>
-                            <option value="female">Feminino</option>
-                            <option value="unisex">Unissex</option>
-                        </select>
-                        <div class="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500 group-hover:text-blue-400 transition-colors mt-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                        </div>
-                    </div>
-
-                    <div class="hidden md:block w-px h-10 bg-white/10 mx-2"></div>
-
-                    <div class="relative w-full md:w-auto flex-[1.5] group">
-                        <div class="absolute left-6 top-3 text-[9px] font-bold text-slate-500 uppercase tracking-widest pointer-events-none group-hover:text-purple-400 transition-colors">Estilo</div>
-                        <select id="estiloSelect" class="w-full appearance-none bg-slate-900/50 hover:bg-slate-900 border border-transparent hover:border-slate-700 text-white font-bold text-sm pt-8 pb-3 px-6 rounded-[1.5rem] cursor-pointer outline-none focus:ring-2 focus:ring-purple-500/50 transition-all h-[64px]">
-                            <option value="Casual">Casual</option>
-                            <option value="Formal">Formal</option>
-                            <option value="Esportivo">Esportivo</option>
-                            <option value="Inverno">Inverno</option>
-                            <option value="Verao">Verão</option>
-                            <option value="Streetwear">Streetwear</option>
-                            <option value="Minimalista">Minimalista</option>
-                            <option value="Vintage">Vintage</option>
-                            <option value="Y2K">Y2K</option>
-                            <option value="Boho">Boho</option>
-                            <option value="Grunge">Grunge</option>
-                            <option value="Preppy">Preppy</option>
-                            <option value="Glam">Glam</option>
-                            <option value="Workwear">Workwear</option>
-                        </select>
-                        <div class="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500 group-hover:text-purple-400 transition-colors mt-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                        </div>
-                    </div>
-
-                    <button id="btnConsultar" class="w-full md:w-auto bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-bold h-[64px] px-10 rounded-[1.5rem] shadow-lg shadow-blue-900/50 active:scale-95 transition-all duration-300 flex items-center justify-center gap-3 group border border-blue-400/20">
-                        <span>GERAR SWAG</span>
-                        <div class="bg-white/20 rounded-full p-1 group-hover:rotate-180 transition-transform duration-500">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
-                        </div>
-                    </button>
-                </div>
-
-                <!-- Seção de Simulação de Temperatura -->
-                <section id="secaoSimulacao" aria-label="Simulação de Temperatura" class="bg-slate-800/35 backdrop-blur-xl border border-white/10 px-5 py-4 rounded-[1.75rem] shadow-xl mb-10 max-w-4xl mx-auto text-left transition-all duration-300">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                        <div class="flex items-center gap-2.5 flex-wrap">
-                            <span class="text-base" aria-hidden="true">🌡️</span>
-                            <h2 class="text-xs font-extrabold text-white uppercase tracking-[0.16em]">Simulação de Temperatura</h2>
-                            <span id="statusSimulacaoBadge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                Clima Real
-                            </span>
-                        </div>
-                        <label for="toggleSimulacao" class="inline-flex items-center gap-2.5 cursor-pointer select-none">
-                            <span class="text-[11px] font-semibold text-slate-300">Ativar modo simulação</span>
-                            <input type="checkbox" id="toggleSimulacao" class="sr-only peer">
-                            <div class="relative w-10 h-5 bg-slate-700 rounded-full peer-focus:ring-2 peer-focus:ring-amber-400/50 peer-checked:bg-amber-500 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
-                        </label>
-                    </div>
-
-                    <div id="controlesSimulacao" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center opacity-60 transition-opacity duration-300">
-                        <div class="md:col-span-5 relative group">
-                            <label for="presetTempSelect" class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Cenário de Temperatura</label>
-                            <select id="presetTempSelect" class="w-full appearance-none bg-slate-900/70 hover:bg-slate-900 border border-slate-700/80 hover:border-amber-400/50 text-white font-semibold text-xs py-2.5 pl-3.5 pr-9 rounded-xl cursor-pointer outline-none focus:ring-2 focus:ring-amber-400/40 transition-all">
-                                <option value="real">🌍 Clima real (API Curitiba)</option>
-                                <option value="5">❄️ Muito Frio — 5°C (&lt; 10°C)</option>
-                                <option value="12">🧥 Frio — 12°C (10°C a 14°C)</option>
-                                <option value="18">⛅ Ameno — 18°C (15°C a 21°C)</option>
-                                <option value="25">☀️ Quente — 25°C (22°C a 29°C)</option>
-                                <option value="32">🔥 Calor Intenso — 32°C (≥ 30°C)</option>
-                                <option value="custom">🎛️ Personalizado (usar controle)</option>
-                            </select>
-                            <div class="absolute right-3 bottom-2.5 pointer-events-none text-slate-400">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                            </div>
-                        </div>
-
-                        <div class="md:col-span-5">
-                            <div class="flex items-center justify-between mb-1">
-                                <label for="tempSlider" class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Ajuste Fino (-20°C a 50°C)</label>
-                                <span id="tempSimuladaBadge" class="text-[10px] font-bold text-amber-300">⛅ Ameno</span>
-                            </div>
-                            <input id="tempSlider" type="range" min="-20" max="50" step="1" value="18" class="w-full h-2 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-amber-400 border border-slate-700/60">
-                            <div class="flex justify-between text-[9px] font-mono text-slate-500 mt-1">
-                                <span>-20°C</span>
-                                <span>0°C</span>
-                                <span>15°C</span>
-                                <span>30°C</span>
-                                <span>50°C</span>
-                            </div>
-                        </div>
-
-                        <div class="md:col-span-2 flex items-end gap-2">
-                            <div class="w-full">
-                                <label for="tempInput" class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Valor (°C)</label>
-                                <div class="flex items-center bg-slate-900/70 border border-slate-700/80 rounded-xl px-2.5 py-2 focus-within:ring-2 focus-within:ring-amber-400/40">
-                                    <input id="tempInput" type="number" min="-20" max="50" step="1" value="18" class="w-full bg-transparent text-white font-extrabold text-sm text-center outline-none">
-                                    <span class="text-xs font-bold text-amber-400 ml-0.5">°C</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    
-                    <div class="bg-slate-800/50 backdrop-blur-sm p-5 rounded-[2rem] border border-white/5 hover:border-blue-500/30 hover:bg-slate-800 transition-all duration-300 group shadow-2xl h-[450px] flex flex-col relative overflow-hidden">
-                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-transparent"></div>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Parte Superior</p>
-                        <div class="flex-1 bg-[#0b1121] rounded-2xl overflow-hidden flex items-center justify-center relative border border-white/5 group-hover:border-blue-500/20 transition-colors">
-                            <img id="imgCima" src="" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-0 z-10">
-                            <span class="absolute text-6xl opacity-10 grayscale">👕</span>
-                        </div>
-                        <h3 id="itemCima" class="text-lg font-bold text-white mt-5 text-center group-hover:text-blue-400 transition-colors">-</h3>
-                    </div>
-
-                    <div class="bg-slate-800/50 backdrop-blur-sm p-5 rounded-[2rem] border border-white/5 hover:border-purple-500/30 hover:bg-slate-800 transition-all duration-300 group shadow-2xl h-[450px] flex flex-col relative overflow-hidden">
-                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-transparent"></div>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Parte Inferior</p>
-                        <div class="flex-1 bg-[#0b1121] rounded-2xl overflow-hidden flex items-center justify-center relative border border-white/5 group-hover:border-purple-500/20 transition-colors">
-                            <img id="imgBaixo" src="" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-0 z-10">
-                            <span class="absolute text-6xl opacity-10 grayscale">👖</span>
-                        </div>
-                        <h3 id="itemBaixo" class="text-lg font-bold text-white mt-5 text-center group-hover:text-purple-400 transition-colors">-</h3>
-                    </div>
-
-                    <div class="bg-slate-800/50 backdrop-blur-sm p-5 rounded-[2rem] border border-white/5 hover:border-emerald-500/30 hover:bg-slate-800 transition-all duration-300 group shadow-2xl h-[450px] flex flex-col relative overflow-hidden">
-                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-transparent"></div>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Terceira Peça</p>
-                        <div class="flex-1 bg-[#0b1121] rounded-2xl overflow-hidden flex items-center justify-center relative border border-white/5 group-hover:border-emerald-500/20 transition-colors">
-                            <img id="imgCasaco" src="" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-0 z-10">
-                            <span class="absolute text-6xl opacity-10 grayscale">🧥</span>
-                        </div>
-                        <h3 id="itemCasaco" class="text-lg font-bold text-white mt-5 text-center group-hover:text-emerald-400 transition-colors">-</h3>
-                    </div>
-
-                </div>
-                <p id="infoClimaTexto" class="mt-12 text-xs font-bold text-slate-500 tracking-widest uppercase"></p>
-
-                <!-- Avaliação do look: os votos viram dados reais de treino (anônimos) -->
-                <div id="secaoFeedback" class="hidden mt-6 flex flex-col items-center gap-3">
-                    <p class="text-xs font-bold text-slate-400 tracking-widest uppercase">Gostou deste look?</p>
-                    <div class="flex gap-3">
-                        <button id="btnGostei" type="button" aria-label="Gostei do look" class="px-5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-bold text-sm hover:bg-emerald-500/25 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed">👍 Gostei</button>
-                        <button id="btnNaoGostei" type="button" aria-label="Não gostei do look" class="px-5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-300 font-bold text-sm hover:bg-rose-500/25 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed">👎 Não gostei</button>
-                    </div>
-                    <p id="feedbackStatus" class="text-[11px] text-slate-500" aria-live="polite">Seu voto é anônimo e ensina o modelo. Nenhum dado pessoal é salvo.</p>
-                </div>
-            </div>
+          <label class="block">
+            <span class="mb-1.5 block text-xs text-grafite">Graus</span>
+            <span class="flex items-baseline border-b border-costura focus-within:border-floresta">
+              <input id="tempCampo" type="number" min="-20" max="50" step="1" value="18" class="w-full bg-transparent py-1 font-display text-xl text-tinta outline-none tabular-nums">
+              <span class="text-sm text-grafite">°C</span>
+            </span>
+          </label>
         </div>
-    </main>
-    <script src="home.js"></script>
+      </section>
+
+      <!-- A arara: as três peças penduradas num varão -->
+      <div class="relative mt-14">
+        <div class="absolute inset-x-0 top-0 h-[3px] rounded-full bg-floresta" aria-hidden="true"></div>
+        <div id="gradeLook" class="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-3" aria-live="polite"></div>
+      </div>
+
+      <p id="resumoLook" class="mt-10 font-display text-lg italic text-grafite"></p>
+
+      <section id="secaoVotacao" hidden aria-labelledby="tituloVotacao" class="mt-6 flex flex-col gap-4 border-t border-costura pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 id="tituloVotacao" class="font-display text-2xl text-floresta">Vestiria este look?</h2>
+          <p id="votacaoStatus" class="mt-1 max-w-[56ch] text-sm text-grafite" aria-live="polite"></p>
+        </div>
+        <div class="flex shrink-0 gap-3">
+          <button id="btnGostei" type="button" class="rounded-full bg-floresta px-6 py-2.5 text-sm font-medium text-linho transition-colors hover:bg-floresta-clara disabled:cursor-not-allowed disabled:opacity-40">Vestiria</button>
+          <button id="btnNaoGostei" type="button" class="rounded-full border border-floresta px-6 py-2.5 text-sm font-medium text-floresta transition-colors hover:bg-broto disabled:cursor-not-allowed disabled:opacity-40">Não vestiria</button>
+        </div>
+      </section>
+    </div>
+  </main>
 </body>
 </html>

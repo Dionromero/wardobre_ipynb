@@ -22,8 +22,9 @@ from sklearn.tree import export_text, plot_tree  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.config import EVIDENCIAS_DIR  # noqa: E402
-from app.ml.modelo import FEATURES, preparar_dados_entrada  # noqa: E402
-from app.services.estilista import obter_modelo  # noqa: E402
+from app.container import montar_container  # noqa: E402
+from app.dominio.vestuario import Cenario  # noqa: E402
+from app.infraestrutura.ml.arvores import FEATURES, preparar_dados_entrada  # noqa: E402
 
 
 NIVEIS_NO_DESENHO = 3  # a árvore inteira tem dezenas de folhas; o desenho mostra só o topo
@@ -42,7 +43,7 @@ def main() -> None:
     saida = parser.parse_args().saida
     os.makedirs(saida, exist_ok=True)
 
-    modelo = obter_modelo()  # carrega models/estilista_arvore.joblib (ou treina se não existir)
+    modelo = montar_container().estilista.obter()  # carrega models/estilista_arvore.joblib (ou treina se não existir)
     textos = []
 
     for parte, arvore in modelo.arvores.items():
@@ -91,7 +92,7 @@ def main() -> None:
     for temp, gen, est in EXEMPLOS:
         previsto = modelo.predict(preparar_dados_entrada(temp, gen, est))
         linhas.append(f"Cenário: {temp}°C | gênero={gen} | estilo={est}")
-        for parte, passos in modelo.explicar(temp, gen, est).items():
+        for parte, passos in modelo.explicar(Cenario(temp, gen, est)).items():
             linhas.append(f"  {parte:>6}: {' -> '.join(passos)}  ==> {previsto[parte][0]}")
         linhas.append("")
     caminho_ex = os.path.join(saida, "exemplos_decisao.txt")

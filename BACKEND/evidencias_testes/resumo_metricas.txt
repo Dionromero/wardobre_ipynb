@@ -1,5 +1,5 @@
 RELATÓRIO DE AVALIAÇÃO — WARDROBE IA (Árvores de Decisão / scikit-learn)
-Data/Hora da execução: 2026-12-07 14:49:53
+Data/Hora da execução: 2026-12-07 15:08:38
 Seed: 42 | max_depth: None | min_samples_leaf: 50 | Split: 80% treino / 20% teste
 Exemplos gerados: 60000 | Registros válidos aproveitados: 60000 (100.0%)
 Faixa de temperatura do treino: -20°C a 50°C (mesma faixa aceita pela API)
@@ -9,7 +9,7 @@ Entradas (features): 18 — temperatura + 3 gêneros + 14 estilos (one-hot)
 
 NOTA IMPORTANTE SOBRE ACURÁCIA EXATA vs. ADEQUAÇÃO AO CATÁLOGO:
 Quando uma combinação possui 2+ peças válidas (ex.: Casual a 12°C aceita Moletom Hoodie ou Jaqueta Jeans),
-app/ml/treino.py sorteia uma aleatoriamente (50%/50%). Logo, a acurácia exata contra o rótulo sorteado
+app/infraestrutura/ml/treino.py sorteia uma aleatoriamente (50%/50%). Logo, a acurácia exata contra o rótulo sorteado
 penaliza escolhas igualmente corretas. Por isso reportamos ambas as métricas.
 
 VALIDAÇÃO EM TODOS OS CENÁRIOS (Experimento 4): 100.00% dos 2982 looks possíveis respeitam o catálogo de regras (0 peças inválidas).

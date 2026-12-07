@@ -1,3 +1,4 @@
 ﻿data_hora,seed,n_tentativas,n_registros_validos,cenarios_unicos,epocas,learning_rate,acc_cima_80_20,acc_baixo_80_20,acc_casaco_80_20,look_valido_80_20,acc_cima_sem_leakage,acc_baixo_sem_leakage,acc_casaco_sem_leakage,look_valido_sem_leakage
 2026-12-03 21:19:04,42,20000,1314,140,150,0.005,0.7414,0.8327,0.9468,0.9848,0.8097,0.8462,0.9312,0.9838
 2026-12-07 14:49:53,42,60000,60000,2982,DecisionTreeClassifier,,50,0.7392,0.5985,0.8442,1.0,0.7479,0.6016,0.8424,1.0,1.0
+2026-12-07 15:08:38,42,60000,60000,2982,DecisionTreeClassifier,,50,0.7392,0.5985,0.8442,1.0,0.7479,0.6016,0.8424,1.0,1.0

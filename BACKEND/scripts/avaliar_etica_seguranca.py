@@ -3,7 +3,7 @@ Auditoria de Ética, Privacidade (LGPD) e Segurança — Wardrobe IA (AV3).
 
 Gera métricas reais e evidências para o Critério 5 (1,0 pt) e Anexo B:
 1) Auditoria estratificada de viés (fairness) por gênero e por estilo (usando casos_de_teste_80_20.csv).
-2) Cobertura do catálogo e distribuição de gênero nas regras (app/ml/regras.py vs app/ml/modelo.py).
+2) Cobertura do catálogo e distribuição de gênero nas regras (app/dominio/vestuario/catalogo.py).
 3) Verificação de conformidade LGPD (Art. 6º — 5 princípios + inventário de dados).
 4) Testes automatizados de segurança na API Flask (validação de entradas, segredos, CORS/debug).
 5) Exporta a Matriz de Riscos oficial (Anexo B — 5 tipos obrigatórios) + gráfico PNG + texto para Seção 7.
@@ -32,8 +32,7 @@ OUT_DIR = os.path.join(BASE_DIR, "evidencias_testes")
 CSV_TESTE_80_20 = os.path.join(OUT_DIR, "casos_de_teste_80_20.csv")
 
 sys.path.insert(0, BASE_DIR)
-from app.ml.modelo import ESTILOS, GENEROS
-from app.ml.regras import CATALOGO_REGRAS
+from app.dominio.vestuario import CATALOGO, ESTILOS
 
 
 def auditar_vies_estratificado(df: pd.DataFrame):
@@ -80,12 +79,12 @@ def auditar_vies_estratificado(df: pd.DataFrame):
 
 def auditar_cobertura_catalogo():
     """Mede representatividade de gênero e estilos no catálogo de regras."""
-    total_pecas = len(CATALOGO_REGRAS)
-    unissex = sum(1 for r in CATALOGO_REGRAS.values() if r["genero"] == ["U"])
-    exclusivo_f = sum(1 for r in CATALOGO_REGRAS.values() if r["genero"] == ["F"])
-    exclusivo_m = sum(1 for r in CATALOGO_REGRAS.values() if r["genero"] == ["M"])
+    total_pecas = len(CATALOGO)
+    unissex = sum(1 for p in CATALOGO.values() if p.unissex)
+    exclusivo_f = sum(1 for p in CATALOGO.values() if p.generos == ("F",))
+    exclusivo_m = sum(1 for p in CATALOGO.values() if p.generos == ("M",))
 
-    estilos_com_regra = sorted({e for r in CATALOGO_REGRAS.values() for e in r["estilo"]})
+    estilos_com_regra = sorted({e for p in CATALOGO.values() for e in p.estilos})
     estilos_sem_regra = [e for e in ESTILOS if e not in estilos_com_regra]
 
     # Confere quais estilos aparecem no dropdown do index.html
@@ -176,12 +175,18 @@ def auditar_seguranca_codigo_e_api():
     })
 
     # 4. Testes automatizados na rota /recomendar/ (sem acessar Hugging Face/rede externa)
-    sys.modules["datasets"] = None
-    import app.services.clima as servico_clima
     from app import create_app
+    from app.container import montar_container
+    from app.infraestrutura.imagens.huggingface import ImagensHuggingFace
 
-    servico_clima.obter_dados_clima = lambda local=None: None
-    client = create_app().test_client()
+    class ClimaOffline:
+        configurado = False
+
+        def previsao(self, local=None):
+            return None
+
+    container = montar_container(clima=ClimaOffline(), imagens=ImagensHuggingFace(usar_dataset=False))
+    client = create_app(container).test_client()
 
     casos_fuzz = [
         ("temp texto ('abc')", "/recomendar/?genero=male&estilo=Casual&temp=abc", 400),
@@ -221,8 +226,7 @@ def auditar_seguranca_codigo_e_api():
         })
 
     # 5. Checklist LGPD (Lei 13.709/2018 — Art. 6º)
-    from app.services import feedback
-    votos = feedback.resumo()
+    votos = container.resumir_votos.executar()
     lgpd_itens = [
         ("Finalidade", "CONFORME", "Cidade, gênero e estilo usados apenas para recomendar o look na requisição atual."),
         ("Necessidade (Minimização)", "CONFORME", "0 dados identificadores (nome, CPF, e-mail, telefone) e 0 dados sensíveis (saúde, raça, biometria) coletados."),
@@ -261,7 +265,7 @@ def montar_matriz_riscos_anexo_b() -> pd.DataFrame:
         {
             "Tipo": "Dados",
             "Risco": "Recomendações que seguem o gosto da equipe, e não o dos usuários reais",
-            "Causa": "O ponto de partida do treino é sintético (catálogo de regras escrito pela equipe em app/ml/regras.py)",
+            "Causa": "O ponto de partida do treino é sintético (catálogo de peças escrito pela equipe em app/dominio/vestuario/catalogo.py)",
             "Impacto": "Looks válidos, mas que podem não agradar ou não representar estilos regionais/culturais até haver votos suficientes",
             "Chance": "Baixa",
             "Medida para reduzir": "Já aplicado: catálogo cobre 14/14 estilos e -20°C a 50°C; botões 👍/👎 coletam votos anônimos e o modelo é retreinado automaticamente a cada voto (o catálogo continua como limite de segurança). Próximo passo: atingir 100+ votos",
@@ -429,7 +433,7 @@ def main() -> None:
         f"  - Estilo: {gaps['Estilo']['gap_acc_media_pp']} p.p. na acurácia exata média "
         f"({gaps['Estilo']['menor_grupo_acc']} vs {gaps['Estilo']['maior_grupo_acc']}) | "
         f"{gaps['Estilo']['gap_look_valido_pp']} p.p. em look completo válido.\n\n"
-        f"Cobertura e Representatividade do Catálogo (app/ml/regras.py):\n"
+        f"Cobertura e Representatividade do Catálogo (app/dominio/vestuario/catalogo.py):\n"
         f"  - Total de peças: {cob['total_pecas_catalogo']} "
         f"({cob['pecas_unissex']} Unissex [{cob['pecas_unissex']/cob['total_pecas_catalogo']*100:.1f}%], "
         f"{cob['pecas_exclusivas_f']} exclusivas F, {cob['pecas_exclusivas_m']} exclusivas M)\n"

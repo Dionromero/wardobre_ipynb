@@ -1,32 +1,14 @@
-"""Busca fotos das peças no dataset do Hugging Face, com fallback para placeholders."""
+"""Fotos das peças: dataset do Hugging Face, com fallback para placeholders.
+
+Implementa a porta ProvedorImagens do domínio.
+"""
 import base64
 import io
 import random
 
-from app import config
+from app.infraestrutura.imagens.categorias import GENERO_NO_DATASET, categoria_da_peca
 
 DATASET_NOME = "deadprogram/clothes-with-class"
-_dataset_stream = None
-_dataset_tentado = False
-
-# Mapeamento para Imagens (IA -> Dataset)
-NOME_PARA_CATEGORIA = {
-    "Camiseta Básica": "tees", "Camiseta Oversized": "tees", "Camiseta Dry": "tees", "Regata Sport": "tanks",
-    "Camisa Social": "shirts", "Suéter": "sweaters", "Top Cropped": "tops",
-    "Camisa Polo": "shirts", "Camisa Jeans": "shirts", "Blusa de Seda": "tops", "Bata Estampada": "tops",
-    "Camisa Xadrez": "shirts", "Top de Brilho": "tops",
-
-    "Jeans Reto": "jeans", "Jeans Rasgado": "jeans", "Calça Cargo": "pants", "Calça Social": "pants",
-    "Legging": "leggings", "Short Esportivo": "shorts", "Short Jeans": "shorts",
-    "Saia Mídi": "skirts", "Calça Jogger": "joggers", "Calça de Couro": "pants",
-    "Calça Wide Leg": "pants", "Saia Longa": "skirts", "Minissaia": "skirts", "Bermuda": "shorts",
-    "Calça Chino": "pants", "Calça Grossa": "pants",
-
-    "Moletom Hoodie": "hoodies", "Jaqueta Jeans": "jackets", "Blazer": "blazers",
-    "Jaqueta Sport": "jackets", "Cardigan": "cardigans", "Sobretudo": "coats", "Jaqueta Bomber": "jackets",
-    "Jaqueta de Couro": "jackets", "Jaqueta Curta": "jackets", "Jaqueta Utilitária": "jackets",
-    "Jaqueta de Pelo": "jackets", "Trench Coat": "coats", "Nada": None,
-}
 
 # Backup de Imagens (Se dataset falhar)
 IMAGENS_RESERVA = {
@@ -35,20 +17,6 @@ IMAGENS_RESERVA = {
     "baixo": "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600&q=80",
     "casaco": "https://images.unsplash.com/photo-1551028919-ac7edd05b6ea?w=600&q=80",
 }
-
-
-def _obter_dataset():
-    """Abre o stream do dataset uma única vez (na primeira busca), sem travar o boot do servidor."""
-    global _dataset_stream, _dataset_tentado
-    if _dataset_tentado or not config.USAR_DATASET_IMAGENS:
-        return _dataset_stream
-    _dataset_tentado = True
-    try:
-        from datasets import load_dataset
-        _dataset_stream = load_dataset(DATASET_NOME, split="train", streaming=True)
-    except Exception:
-        _dataset_stream = None
-    return _dataset_stream
 
 
 def obter_imagem_fallback(texto):
@@ -69,29 +37,50 @@ def imagem_para_base64(pil_img):
         return None
 
 
-def buscar_imagem(nome_peca, genero):
-    if not nome_peca or nome_peca == "Nada":
-        return None
+class ImagensHuggingFace:
+    def __init__(self, usar_dataset: bool = True):
+        self.usar_dataset = usar_dataset
+        self._dataset = None
+        self._tentado = False
 
-    dataset = _obter_dataset()
-    categoria = NOME_PARA_CATEGORIA.get(nome_peca)
-    if dataset and categoria:
+    def imagem_calcado(self) -> str:
+        return IMAGENS_RESERVA["pes"]  # sapato fixo
+
+    def buscar(self, nome_peca, genero):
+        if not nome_peca or nome_peca == "Nada":
+            return None
+
+        dataset = self._obter_dataset()
+        categoria = categoria_da_peca(nome_peca)
+        if dataset and categoria:
+            try:
+                # Busca rápida no stream
+                iterator = dataset.skip(random.randint(0, 300)).take(60)
+                genero_alvo = GENERO_NO_DATASET.get(genero)
+                # Prefere foto do mesmo gênero; se o dataset não tiver a peça nessa seção
+                # (ex.: saia na seção masculina), usa a de qualquer gênero.
+                qualquer_genero = None
+                for item in iterator:
+                    if item["clothing"] != categoria:
+                        continue
+                    if not genero_alvo or item["gender"] == genero_alvo:
+                        return imagem_para_base64(item["image"])
+                    qualquer_genero = qualquer_genero or item["image"]
+                if qualquer_genero is not None:
+                    return imagem_para_base64(qualquer_genero)
+            except Exception:
+                pass
+
+        return obter_imagem_fallback(nome_peca)
+
+    def _obter_dataset(self):
+        """Abre o stream do dataset uma única vez (na primeira busca), sem travar o boot do servidor."""
+        if self._tentado or not self.usar_dataset:
+            return self._dataset
+        self._tentado = True
         try:
-            # Busca rápida no stream
-            iterator = dataset.skip(random.randint(0, 300)).take(60)
-            genero_alvo = None if genero == "unisex" else ("women" if genero == "female" else "men")
-            # Prefere foto do mesmo gênero; se o dataset não tiver a peça nessa seção
-            # (ex.: saia na seção masculina), usa a de qualquer gênero.
-            qualquer_genero = None
-            for item in iterator:
-                if item["clothing"] != categoria:
-                    continue
-                if not genero_alvo or item["gender"] == genero_alvo:
-                    return imagem_para_base64(item["image"])
-                qualquer_genero = qualquer_genero or item["image"]
-            if qualquer_genero is not None:
-                return imagem_para_base64(qualquer_genero)
+            from datasets import load_dataset
+            self._dataset = load_dataset(DATASET_NOME, split="train", streaming=True)
         except Exception:
-            pass
-
-    return obter_imagem_fallback(nome_peca)
+            self._dataset = None
+        return self._dataset
