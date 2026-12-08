@@ -1,3 +1,6 @@
+# Só o que a API usa em execução (é o que a Vercel instala; o limite da função é 500 MB).
+# Scripts (fotos, avaliação, gráficos) e testes: requirements-dev.txt.
+
 # Servidor web
 flask~=3.1
 flask-cors~=6.0
@@ -9,10 +12,4 @@ requests~=2.34
 scikit-learn~=1.9
 joblib~=1.6
 numpy~=2.5
-
-# Imagens das peças (Hugging Face)
-datasets~=5.2
-
-# Scripts de avaliação e gráficos (scripts/)
 pandas~=3.1
-matplotlib~=3.11

@@ -1,0 +1,5 @@
+# O que NÃO sobe no deploy do site na Vercel (vercel deploy, a partir de FRONTEND/).
+# A URL da API vem da variável VITE_API_URL do projeto na Vercel.
+/.env
+/dist
+/node_modules

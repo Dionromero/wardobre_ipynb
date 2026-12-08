@@ -1,0 +1,17 @@
+# O que NÃO sobe no deploy da API na Vercel (vercel deploy, a partir de BACKEND/).
+# A chave do clima vai como variável de ambiente do projeto, nunca no arquivo .env.
+/.env
+/.env.local
+/.vercel
+/.venv
+__pycache__
+/.pytest_cache
+/tests
+/scripts
+/evidencias_testes
+# Modelo: a API treina na 1ª requisição (~1,5 s) e salva em /tmp (MODEL_PATH).
+/models
+# Só as fotos sobem de data/: o texto do dataset e os votos locais ficam aqui.
+/data/.indice-dataset
+/data/feedback.csv
+/gunicorn.conf.py

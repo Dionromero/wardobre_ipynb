@@ -1,4 +1,9 @@
 -r requirements.txt
 
+# Scripts (scripts/): fotos do Hugging Face, avaliação e gráficos
+datasets~=5.2
+matplotlib~=3.11
+pillow~=13.0
+
 # Testes (pytest tests/)
 pytest~=9.0
