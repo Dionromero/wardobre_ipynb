@@ -6,7 +6,8 @@ import base64
 import io
 import random
 
-from app.infraestrutura.imagens.categorias import GENERO_NO_DATASET, categoria_da_peca
+from app.infraestrutura.imagens.categorias import BUSCA_POR_PECA, GENERO_NO_DATASET
+from app.infraestrutura.imagens.visual import combina
 
 DATASET_NOME = "deadprogram/clothes-with-class"
 
@@ -46,32 +47,43 @@ class ImagensHuggingFace:
     def imagem_calcado(self) -> str:
         return IMAGENS_RESERVA["pes"]  # sapato fixo
 
-    def buscar(self, nome_peca, genero):
+    def buscar(self, nome_peca, genero, estilo=None):
         if not nome_peca or nome_peca == "Nada":
             return None
 
         dataset = self._obter_dataset()
-        categoria = categoria_da_peca(nome_peca)
-        if dataset and categoria:
+        busca = BUSCA_POR_PECA.get(nome_peca)
+        if dataset and busca:
             try:
-                # Busca rápida no stream
-                iterator = dataset.skip(random.randint(0, 300)).take(60)
-                genero_alvo = GENERO_NO_DATASET.get(genero)
-                # Prefere foto do mesmo gênero; se o dataset não tiver a peça nessa seção
-                # (ex.: saia na seção masculina), usa a de qualquer gênero.
-                qualquer_genero = None
-                for item in iterator:
-                    if item["clothing"] != categoria:
-                        continue
-                    if not genero_alvo or item["gender"] == genero_alvo:
-                        return imagem_para_base64(item["image"])
-                    qualquer_genero = qualquer_genero or item["image"]
-                if qualquer_genero is not None:
-                    return imagem_para_base64(qualquer_genero)
+                foto = self._procurar(dataset, busca, GENERO_NO_DATASET.get(genero), estilo)
+                if foto is not None:
+                    return imagem_para_base64(foto)
             except Exception:
                 pass
 
         return obter_imagem_fallback(nome_peca)
+
+    @staticmethod
+    def _procurar(dataset, busca, genero_alvo, estilo=None):
+        """Foto cuja descrição corresponde à peça (mesmas regras de scripts/baixar_fotos.py).
+
+        Só a categoria não basta: "shirts" traz camisa social quando a peça é a Camisa Jeans.
+        Também não usa foto da seção de outro gênero (ex.: calça feminina no look masculino),
+        nem foto que destoa do estilo (ex.: saia estampada com babados num look Formal).
+        """
+        melhor, melhor_forca = None, None
+        for item in dataset.skip(random.randint(0, 300)).take(60):
+            if item["clothing"] != busca.categoria or (genero_alvo and item["gender"] != genero_alvo):
+                continue
+            descricao = item.get("description") or ""
+            forca = busca.forca(descricao)
+            if forca is None or busca.descricao_excluida(descricao) or (estilo and not combina(descricao, estilo)):
+                continue
+            if forca == 0:
+                return item["image"]
+            if melhor_forca is None or forca < melhor_forca:
+                melhor, melhor_forca = item["image"], forca
+        return melhor
 
     def _obter_dataset(self):
         """Abre o stream do dataset uma única vez (na primeira busca), sem travar o boot do servidor."""

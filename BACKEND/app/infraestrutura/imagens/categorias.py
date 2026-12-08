@@ -80,6 +80,7 @@ BUSCA_POR_PECA: dict[str, BuscaFoto] = {
     "Bata Estampada":     _cima("blouses", "patterned", "printed", "floral", "print"),
     "Camisa Xadrez":      _cima("shirts", "checked", "plaid", "flannel", "tartan"),
     "Top de Brilho":      _cima("blouses", "sequin", "metallic", "shimmer", "lurex", "sparkl", "glitter"),
+    "Camisa de Linho":    BuscaFoto("shirts", ("linen",), _NAO_E_PARTE_DE_CIMA, ("linen",)),
 
     # ---------------- BAIXO ----------------
     "Jeans Reto":      BuscaFoto("denim", ("straight",), _JEANS_NAO + ("ripped", "distressed", "trashed", "worn"), ("jeans",)),
@@ -99,6 +100,7 @@ BUSCA_POR_PECA: dict[str, BuscaFoto] = {
     "Bermuda":         BuscaFoto("shorts", ("knee-length", "chino shorts", "bermuda", "cargo shorts"), _NAO_E_PARTE_DE_BAIXO + ("trousers",)),
     "Calça Chino":     _baixo("pants", "chino"),
     "Calça Grossa":    _baixo("pants", "thick", "wool", "corduroy", "lined", "padded", "fleece"),
+    "Calça de Linho":  BuscaFoto("pants", ("linen",), _NAO_E_PARTE_DE_BAIXO, ("linen",)),
 
     # ---------------- CASACO ----------------
     "Moletom Hoodie":     _casaco("hoodies", "hood"),
@@ -108,16 +110,14 @@ BUSCA_POR_PECA: dict[str, BuscaFoto] = {
     "Sobretudo":          _casaco("coats", "wool", "coat"),
     "Cardigan":           _casaco("cardigans", "cardigan"),
     "Jaqueta Bomber":     _casaco("jackets", "bomber"),
-    "Jaqueta de Couro":   _casaco("jackets", "leather", "biker", "imitation leather", "faux leather"),
+    # Precisa dizer "leather": há jaqueta "biker" de tecido e de beisebol com só as mangas de couro.
+    "Jaqueta de Couro":   BuscaFoto("jackets", ("leather", "biker", "imitation leather", "faux leather"),
+                                    _NAO_E_CASACO + ("baseball", "leather sleeves"), ("leather",)),
     "Jaqueta Curta":      _casaco("jackets", "cropped", "short"),
     "Jaqueta Utilitária": _casaco("jackets", "utility", "cargo", "field", "safari", "workwear"),
     # A peça inteira de pelo; "faux fur" sozinho casaria com casacos que só têm gola ou capuz de pele.
     "Jaqueta de Pelo":    _casaco("coats", "faux fur coat", "faux fur jacket", "in soft faux fur", "in long faux fur",
                                   "in soft pile", "teddy", "shearling"),
     "Trench Coat":        _casaco("coats", "trench"),
+    "Jaqueta Puffer":     BuscaFoto("jackets", ("puffer", "padded", "quilted"), _NAO_E_CASACO + ("gilet", "vest")),
 }
-
-
-def categoria_da_peca(peca: str | None) -> str | None:
-    busca = BUSCA_POR_PECA.get(peca or "")
-    return busca.categoria if busca else None

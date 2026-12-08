@@ -7,18 +7,18 @@ export interface EstadoSimulacao {
   temperatura: number;
 }
 
-/** Controles de simulação: interruptor, cenários prontos, slider e campo numérico (sempre sincronizados). */
+/** Controles de simulação: interruptor, cenários prontos (chips), slider e campo numérico (sempre sincronizados). */
 export function criarSimulacao(aoMudar: (estado: EstadoSimulacao) => void) {
   const secao = $("secaoSimulacao");
   const toggle = $("toggleSimulacao", HTMLInputElement);
-  const preset = $("presetTemp", HTMLSelectElement);
+  const grupoPresets = $("presetTemp");
+  const presets = [...grupoPresets.querySelectorAll<HTMLInputElement>('input[name="preset"]')];
   const slider = $("tempSlider", HTMLInputElement);
   const campo = $("tempCampo", HTMLInputElement);
   const badgeStatus = $("simulacaoStatus");
   const badgeFaixa = $("simulacaoFaixa");
   const controles = $("controlesSimulacao");
 
-  const presets = new Set([...preset.options].map((o) => o.value).filter((v) => /^-?\d+$/.test(v)));
   let estado: EstadoSimulacao = { ativo: false, temperatura: Number(slider.value) };
 
   function aplicar(novo: Partial<EstadoSimulacao>) {
@@ -29,26 +29,27 @@ export function criarSimulacao(aoMudar: (estado: EstadoSimulacao) => void) {
     toggle.checked = ativo;
     slider.value = String(temperatura);
     if (document.activeElement !== campo) campo.value = String(temperatura);
-    preset.value = !ativo ? "real" : presets.has(String(temperatura)) ? String(temperatura) : "custom";
+    // Temperatura fora dos cenários prontos: nenhum chip fica marcado.
+    for (const p of presets) p.checked = ativo ? p.value === String(temperatura) : p.value === "real";
 
     badgeFaixa.textContent = faixaTemperatura(temperatura).label;
     badgeStatus.textContent = ativo ? `Simulando ${temperatura} °C` : "Usando o clima de agora";
     badgeStatus.classList.toggle("text-floresta", ativo);
     badgeStatus.classList.toggle("font-medium", ativo);
     badgeStatus.classList.toggle("text-grafite", !ativo);
-    secao.classList.toggle("bg-broto/60", ativo);
-    secao.classList.toggle("px-4", ativo);
+    secao.classList.toggle("bg-linho/80", ativo);
+    secao.classList.toggle("shadow-suave", ativo);
     controles.classList.toggle("opacity-60", !ativo);
 
     aoMudar(estado);
   }
 
   toggle.addEventListener("change", () => aplicar({ ativo: toggle.checked }));
-  preset.addEventListener("change", () => {
-    const v = preset.value;
-    if (v === "real") aplicar({ ativo: false });
-    else if (v === "custom") aplicar({ ativo: true });
-    else aplicar({ ativo: true, temperatura: Number(v) });
+  grupoPresets.addEventListener("change", (e) => {
+    const alvo = e.target;
+    if (!(alvo instanceof HTMLInputElement) || alvo.name !== "preset") return;
+    if (alvo.value === "real") aplicar({ ativo: false });
+    else aplicar({ ativo: true, temperatura: Number(alvo.value) });
   });
   slider.addEventListener("input", () => aplicar({ ativo: true, temperatura: Number(slider.value) }));
   campo.addEventListener("input", () => {

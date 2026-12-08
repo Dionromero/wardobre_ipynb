@@ -21,6 +21,12 @@ def test_recomendacao_simulada():
     assert r["imagens"] == {"cima": "img://Camiseta Básica", "baixo": "img://Jeans Reto", "casaco": None, "pes": "img://pes"}
 
 
+def test_foto_e_escolhida_pelo_estilo_do_look():
+    imagens = ImagensFalsas()
+    RecomendarLook(EstilistaFalso(), ClimaFalso(), imagens, "Curitiba", 22.0).executar("female", "Boho", 20)
+    assert imagens.estilos == ["Boho", "Boho", "Boho"]
+
+
 def test_recomendacao_usa_clima_real():
     r = recomendador(ClimaFalso(temperatura=5)).executar("female", "Formal", local="Recife")
     assert (r["temperatura"], r["simulado"], r["origem_clima"]) == (5, False, "Clima real (Recife)")

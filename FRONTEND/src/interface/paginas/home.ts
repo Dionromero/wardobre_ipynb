@@ -1,17 +1,16 @@
 import "../styles.css";
-import { ehEstilo, ehGenero } from "../../dominio/vestuario";
 import { ErroApi, obterClima, recomendar } from "../../infraestrutura/api/cliente";
 import type { Clima } from "../../infraestrutura/api/contratos";
 import { avisar } from "../componentes/aviso";
 import { criarCartoesLook } from "../componentes/cartoesLook";
+import { criarEscolhaLook } from "../componentes/escolhaLook";
 import { criarSidebarClima } from "../componentes/sidebarClima";
 import { criarSimulacao } from "../componentes/simulacao";
 import { criarVotacao } from "../componentes/votacao";
 import { $ } from "../dom";
 
 const form = $("formLook", HTMLFormElement);
-const generoSelect = $("generoSelect", HTMLSelectElement);
-const estiloSelect = $("estiloSelect", HTMLSelectElement);
+const escolha = criarEscolhaLook(form);
 const btnGerar = $("btnGerar", HTMLButtonElement);
 const rotuloGerar = $("btnGerarRotulo");
 const resumo = $("resumoLook");
@@ -42,12 +41,12 @@ async function carregarClima() {
 
 async function gerarLook(evento: SubmitEvent) {
   evento.preventDefault();
-  const genero = generoSelect.value;
-  const estilo = estiloSelect.value;
-  if (!ehGenero(genero) || !ehEstilo(estilo)) {
-    avisar("Escolha um gênero e um estilo válidos.", "erro");
+  const escolhido = escolha.obter();
+  if (!escolhido) {
+    avisar("Escolha para quem é o look e um estilo.", "erro");
     return;
   }
+  const { genero, estilo } = escolhido;
 
   const { ativo, temperatura } = simulacao.obter();
   btnGerar.disabled = true;

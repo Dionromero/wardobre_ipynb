@@ -12,6 +12,11 @@
   --color-tinta: #22281f;
   --color-grafite: #5b5e50;
   --color-tijolo: #8f4434;
+  --color-gelo: #93a4a2;
+  --color-ocre: #c08a4e;
+
+  --shadow-suave: 0 1px 2px rgb(34 40 31 / 0.04), 0 16px 36px -20px rgb(34 40 31 / 0.28);
+  --shadow-botao: 0 1px 2px rgb(34 40 31 / 0.18), 0 6px 16px -6px rgb(34 40 31 / 0.45);
 
   --font-display: "Zodiak", "Iowan Old Style", Georgia, serif;
   --font-sans: "Switzer", ui-sans-serif, system-ui, sans-serif;
@@ -49,13 +54,71 @@
   scrollbar-color: var(--color-costura) transparent;
 }
 
-/* Seta própria para os selects (o appearance-none remove a nativa). */
-@utility select-seta {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%232e3b2b' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.25rem center;
-  background-size: 0.7rem;
-  padding-right: 1.75rem;
+/* Rótulo pequeno em caixa alta, usado acima de cada grupo de controles. */
+@utility rotulo {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-grafite);
+}
+
+@layer components {
+  /* Controle segmentado (gênero): o indicador verde desliza até a opção marcada. */
+  .segmentado-indicador {
+    transition: transform 380ms cubic-bezier(0.3, 0.75, 0.2, 1);
+  }
+  .segmentado:has([value="female"]:checked) .segmentado-indicador { transform: translateX(100%); }
+  .segmentado:has([value="unisex"]:checked) .segmentado-indicador { transform: translateX(200%); }
+
+  /* Slider de temperatura: a trilha vai do frio ao calor, nas mesmas faixas do modelo
+     (−20 a 50 °C: muito frio até 43%, frio até 50%, ameno até 60%, quente até 71%). */
+  .faixa-temperatura {
+    appearance: none;
+    height: 1.5rem;
+    background: transparent;
+  }
+  .faixa-temperatura::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--color-gelo) 0%, var(--color-salvia) 43%, var(--color-broto) 55%,
+      var(--color-ocre) 68%, var(--color-tijolo) 88%);
+  }
+  .faixa-temperatura::-moz-range-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--color-gelo) 0%, var(--color-salvia) 43%, var(--color-broto) 55%,
+      var(--color-ocre) 68%, var(--color-tijolo) 88%);
+  }
+  .faixa-temperatura::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: -7px;
+    border-radius: 9999px;
+    border: 2px solid var(--color-floresta);
+    background: var(--color-linho);
+    box-shadow: var(--shadow-botao);
+    transition: transform 150ms ease;
+  }
+  .faixa-temperatura::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    border: 2px solid var(--color-floresta);
+    background: var(--color-linho);
+    box-shadow: var(--shadow-botao);
+    transition: transform 150ms ease;
+  }
+  .faixa-temperatura:hover::-webkit-slider-thumb,
+  .faixa-temperatura:active::-webkit-slider-thumb { transform: scale(1.12); }
+  .faixa-temperatura:hover::-moz-range-thumb,
+  .faixa-temperatura:active::-moz-range-thumb { transform: scale(1.12); }
+
+  /* Campo numérico sem as setinhas nativas (as setas do teclado continuam funcionando). */
+  .sem-setas { appearance: textfield; }
+  .sem-setas::-webkit-inner-spin-button,
+  .sem-setas::-webkit-outer-spin-button { appearance: none; margin: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

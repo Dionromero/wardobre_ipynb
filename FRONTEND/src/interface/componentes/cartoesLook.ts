@@ -25,6 +25,19 @@ function gancho(): SVGSVGElement {
   return svg;
 }
 
+/** Setinha do "Por que esta peça?": gira quando a explicação abre. */
+function seta(): SVGSVGElement {
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 12 8");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.5");
+  svg.setAttribute("class", "h-2 w-3 transition-transform duration-200 group-open:rotate-180");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = '<path d="M1 1.5l5 5 5-5"/>';
+  return svg;
+}
+
 interface Cartao {
   raiz: HTMLElement;
   img: HTMLImageElement;
@@ -44,10 +57,14 @@ export function criarCartoesLook() {
     raiz.style.animationDelay = `${i * 110}ms`;
     raiz.setAttribute("aria-busy", "false");
 
-    const etiqueta = criar("div", "bg-linho px-4 pb-5 pt-4");
-    const titulo = criar("h2", "text-xs text-grafite", TITULOS[parte]);
+    const etiqueta = criar("div", "rounded-xl bg-linho px-4 pb-5 pt-4 shadow-suave ring-1 ring-costura/50 sm:px-5 sm:pt-5");
+    const cabecalho = criar("div", "flex items-baseline justify-between");
+    cabecalho.append(
+      criar("h2", "rotulo", TITULOS[parte]),
+      criar("span", "font-display text-sm text-salvia", String(i + 1).padStart(2, "0")),
+    );
 
-    const moldura = criar("div", "relative mt-3 aspect-[3/4] overflow-hidden bg-areia/60");
+    const moldura = criar("div", "relative mt-3 aspect-[3/4] overflow-hidden rounded-lg bg-areia/60");
     const vazio = criar("p", "absolute inset-0 grid place-items-center px-6 text-center font-display text-sm italic text-grafite/70", "Aguardando o look");
     const img = criar("img", "absolute inset-0 h-full w-full object-cover opacity-0 mix-blend-multiply transition-opacity duration-500");
     img.alt = "";
@@ -59,11 +76,16 @@ export function criarCartoesLook() {
 
     const explicacao = criar("details", "group mt-3 text-sm text-grafite");
     explicacao.hidden = true;
-    const resumo = criar("summary", "cursor-pointer select-none underline decoration-costura underline-offset-4 hover:decoration-floresta", "Por que esta peça?");
-    const passos = criar("ol", "mt-3 max-h-48 list-decimal space-y-1.5 overflow-y-auto pl-5 text-xs leading-relaxed marker:text-salvia scrollbar-fina");
+    const resumo = criar(
+      "summary",
+      "inline-flex cursor-pointer list-none select-none items-center gap-1.5 text-xs font-medium text-floresta/80 transition-colors hover:text-floresta [&::-webkit-details-marker]:hidden",
+      "Por que esta peça?",
+    );
+    resumo.append(seta());
+    const passos = criar("ol", "mt-3 max-h-48 list-decimal space-y-1.5 overflow-y-auto rounded-lg bg-areia/50 py-3 pl-8 pr-3 text-xs leading-relaxed marker:text-salvia scrollbar-fina");
     explicacao.append(resumo, passos);
 
-    etiqueta.append(titulo, moldura, nome, explicacao);
+    etiqueta.append(cabecalho, moldura, nome, explicacao);
     raiz.append(gancho(), etiqueta);
     grade.append(raiz);
     cartoes[parte] = { raiz, img, nome, passos, explicacao };

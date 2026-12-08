@@ -31,7 +31,11 @@ class ClimaFalso:
 
 
 class ImagensFalsas:
-    def buscar(self, peca, genero):
+    def __init__(self):
+        self.estilos = []
+
+    def buscar(self, peca, genero, estilo=None):
+        self.estilos.append(estilo)
         return f"img://{peca}" if peca else None
 
     def imagem_calcado(self):

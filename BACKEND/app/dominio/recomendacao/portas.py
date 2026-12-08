@@ -28,8 +28,11 @@ class ProvedorClima(Protocol):
 
 
 class ProvedorImagens(Protocol):
-    def buscar(self, peca: str | None, genero: str) -> str | None:
-        """URL (ou data: URI) com a foto da peça; None quando não há peça."""
+    def buscar(self, peca: str | None, genero: str, estilo: str | None = None) -> str | None:
+        """URL (ou data: URI) com a foto da peça; None quando não há peça.
+
+        O estilo ajuda a escolher entre fotos da mesma peça (a saia mídi lisa no Formal,
+        a estampada no Vintage)."""
         ...
 
     def imagem_calcado(self) -> str: ...

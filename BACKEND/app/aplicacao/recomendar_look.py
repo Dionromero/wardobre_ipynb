@@ -25,7 +25,7 @@ class RecomendarLook:
             cenario = Cenario(self._temperatura_real(local), genero, estilo)
 
         look = self.estilista.prever(cenario)
-        imagens = {parte: self.imagens.buscar(getattr(look, parte), genero) for parte in PARTES_DO_LOOK}
+        imagens = {parte: self.imagens.buscar(getattr(look, parte), genero, cenario.estilo) for parte in PARTES_DO_LOOK}
         imagens["pes"] = self.imagens.imagem_calcado()
 
         sufixo = "IA · Simulado" if simulado else "IA"

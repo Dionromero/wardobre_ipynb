@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.config import EVIDENCIAS_DIR  # noqa: E402
 from app.container import montar_container  # noqa: E402
 from app.dominio.vestuario import Cenario  # noqa: E402
-from app.infraestrutura.ml.arvores import FEATURES, preparar_dados_entrada  # noqa: E402
+from app.infraestrutura.ml.arvores import FEATURES_POR_PARTE, preparar_dados_entrada  # noqa: E402
 
 
 NIVEIS_NO_DESENHO = 3  # a árvore inteira tem dezenas de folhas; o desenho mostra só o topo
@@ -52,7 +52,7 @@ def main() -> None:
         caixas = plot_tree(
             arvore,
             max_depth=NIVEIS_NO_DESENHO,
-            feature_names=FEATURES,
+            feature_names=FEATURES_POR_PARTE[parte],
             class_names=[str(c) for c in arvore.classes_],
             filled=True,
             rounded=True,
@@ -76,14 +76,16 @@ def main() -> None:
         plt.close(fig)
         print(f" Figura salva: {caminho_png}")
 
-        regras = export_text(arvore, feature_names=FEATURES, decimals=1)
+        regras = export_text(arvore, feature_names=FEATURES_POR_PARTE[parte], decimals=1)
         textos.append(f"{'=' * 60}\nÁRVORE: {parte.upper()}\n{'=' * 60}\n{regras}")
 
     caminho_txt = os.path.join(saida, "regras_arvore.txt")
     with open(caminho_txt, "w", encoding="utf-8") as f:
         f.write(
             "Como ler: cada linha '|---' é uma pergunta. 'estilo_Formal <= 0.5' significa 'o estilo NÃO é Formal'\n"
-            "(colunas one-hot valem 0 ou 1). 'class:' é a peça escolhida quando se chega naquela folha.\n\n"
+            "(colunas one-hot valem 0 ou 1). 'cima_formalidade' e parecidas são características da peça já escolhida\n"
+            "(as árvores são encadeadas: a de baixo vê a de cima, a do casaco vê as duas).\n"
+            "'class:' é a peça mais provável naquela folha; a escolhida é a mais provável que o catálogo permite.\n\n"
             + "\n".join(textos)
         )
     print(f" Regras salvas: {caminho_txt}")

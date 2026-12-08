@@ -87,15 +87,16 @@ def auditar_cobertura_catalogo():
     estilos_com_regra = sorted({e for p in CATALOGO.values() for e in p.estilos})
     estilos_sem_regra = [e for e in ESTILOS if e not in estilos_com_regra]
 
-    # Confere quais estilos aparecem no dropdown do index.html
-    html_path = os.path.join(ROOT_DIR, "FRONTEND", "index.html")
+    # Confere quais estilos a interface oferece (os chips de estilo são gerados a partir
+    # da lista ESTILOS de FRONTEND/src/dominio/vestuario.ts)
+    ts_path = os.path.join(ROOT_DIR, "FRONTEND", "src", "dominio", "vestuario.ts")
     estilos_html = []
-    if os.path.exists(html_path):
-        with open(html_path, "r", encoding="utf-8", errors="ignore") as f:
-            html = f.read()
-        m = re.search(r'<select[^>]*id="estiloSelect"[^>]*>(.*?)</select>', html, re.S)
+    if os.path.exists(ts_path):
+        with open(ts_path, "r", encoding="utf-8", errors="ignore") as f:
+            ts = f.read()
+        m = re.search(r"export const ESTILOS = \[(.*?)\]", ts, re.S)
         if m:
-            estilos_html = re.findall(r'<option\s+value="([^"]+)"', m.group(1))
+            estilos_html = re.findall(r'"([^"]+)"', m.group(1))
     estilos_html_sem_treino = [e for e in estilos_html if e not in estilos_com_regra]
 
     return {
@@ -236,7 +237,10 @@ def auditar_seguranca_codigo_e_api():
          f"(dentro dos limites do catálogo). Votos coletados até agora: {votos['total']} "
          f"({votos['gostei']} 👍 / {votos['nao_gostei']} 👎)" + ("." if votos["total"] >= 100 else "; meta mínima: 100 votos para considerar a base validada.")),
         ("Transparência", "ATENÇÃO", "API devolve 'explicacao' (perguntas da árvore até cada peça); a interface ainda não exibe esse caminho ao usuário."),
-        ("Não discriminação", "CONFORME", "Nenhuma peça é restrita por gênero no catálogo (100% unissex). Diferenças por gênero só surgem se os próprios usuários votarem assim."),
+        ("Não discriminação", "CONFORME",
+         f"{sum(1 for p in CATALOGO.values() if p.generos == ('F',))} peças tipicamente femininas (saias, vestidos, tops, blusas, legging, "
+         f"jaqueta curta) ficam fora só do look masculino; nada é restrito no feminino, e quem escolhe 'unissex' pode receber "
+         f"qualquer peça (com preferência por peças neutras). Os votos dos usuários ajustam as escolhas dentro desses limites."),
     ]
     for principio, status, evidencia in lgpd_itens:
         itens.append({
@@ -273,10 +277,10 @@ def montar_matriz_riscos_anexo_b() -> pd.DataFrame:
         {
             "Tipo": "Ético",
             "Risco": "Reforço de estereótipos de gênero na recomendação de vestuário",
-            "Causa": "Versões anteriores restringiam peças por gênero (ex.: Legging/Vestido só 'F', Terno só 'M'); votos futuros podem reproduzir estereótipos do público",
+            "Causa": "O catálogo marca peças tipicamente femininas (saias, vestidos, tops, blusas, legging, jaqueta curta) como 'F', fora do look masculino; votos futuros podem reproduzir estereótipos do público",
             "Impacto": "Exclusão de usuários que não se identificam com padrões binários de vestimenta e menor variedade de looks para determinados perfis",
-            "Chance": "Baixa",
-            "Medida para reduzir": "Já aplicado: todas as peças são unissex no catálogo e o gênero só influencia via votos reais. Manter a auditoria por gênero (seção 1) a cada nova rodada de votos",
+            "Chance": "Média",
+            "Medida para reduzir": "Já aplicado: a restrição vale só para peças tipicamente femininas e só no look masculino; o feminino não tem restrição e a opção 'unissex' pode receber qualquer peça. Manter a auditoria por gênero (seção 1) a cada nova rodada de votos",
         },
         {
             "Tipo": "Legal (LGPD)",
@@ -335,7 +339,7 @@ def plotar_auditoria_vies(df_vies: pd.DataFrame, cob: dict, caminho_png: str) ->
     axes[1].legend(loc="lower right", fontsize=7.8)
 
     # Painel 3: Cobertura de Estilos e Gênero no Catálogo
-    cats = ["Estilos\n(modelo)", "Estilos\n(index.html)", "Peças\n(catálogo)"]
+    cats = ["Estilos\n(modelo)", "Estilos\n(interface)", "Peças\n(catálogo)"]
     xc = np.arange(len(cats))
     ok_vals = [
         len(cob["estilos_com_regra"]) / cob["estilos_definidos_rede"] * 100,
@@ -408,14 +412,17 @@ def main() -> None:
     paragrafo_risco_principal = (
         "Na primeira versão, o risco mais importante era o de DADOS: só 3 dos 14 estilos (21,4%) tinham "
         "regras e o modelo respondia estilos desconhecidos com falsa segurança (ex.: Blazer/Social para "
-        "Streetwear com 100% de confiança). Depois, o risco principal passou a ser o gabarito sintético e as "
-        "restrições de gênero escritas pela equipe. As três frentes foram mitigadas: o catálogo cobre "
-        f"{len(cob['estilos_com_regra'])}/{cob['estilos_definidos_rede']} estilos de -20°C a 50°C, nenhuma peça é "
-        "restrita por gênero, e o modelo reaprende com votos anônimos (👍/👎) dos usuários, sempre dentro dos "
-        "limites do catálogo (validação automática de todos os cenários a cada treino). O risco remanescente é "
-        "o volume de votos: enquanto a base for pequena, as recomendações ainda refletem majoritariamente o "
-        "catálogo inicial, e votos enviesados do público podem reintroduzir estereótipos. Por isso a auditoria "
-        "por gênero deve ser repetida a cada nova rodada de votos."
+        "Streetwear com 100% de confiança). Depois, o risco principal passou a ser o gabarito sintético: um "
+        "sorteio uniforme entre as peças válidas, que ignorava gênero, tecido e combinação, e levava peças "
+        "femininas a ~30% dos looks masculinos. As frentes foram mitigadas: o catálogo cobre "
+        f"{len(cob['estilos_com_regra'])}/{cob['estilos_definidos_rede']} estilos de -20°C a 50°C; o gabarito vem de "
+        "regras de estilismo (tecido adequado ao clima, formalidade do estilo e coerência do look); só "
+        f"{cob['pecas_exclusivas_f']} peças tipicamente femininas ficam fora do look masculino, sem restrição no "
+        "feminino e com a opção 'unissex' aberta a qualquer peça; e o modelo reaprende com votos anônimos (👍/👎) "
+        "dos usuários, sempre dentro dos limites do catálogo (validação automática de todos os cenários a cada "
+        "treino). O risco remanescente é duplo: a restrição de gênero é uma escolha da equipe que pode reforçar "
+        "estereótipos, e votos enviesados do público podem ampliá-los. Por isso a auditoria por gênero deve ser "
+        "repetida a cada nova rodada de votos."
     )
 
     relatorio = (
@@ -440,7 +447,7 @@ def main() -> None:
         f"  - Estilos treinados: {len(cob['estilos_com_regra'])}/{cob['estilos_definidos_rede']} "
         f"({cob['cobertura_estilos_pct']}%) -> {', '.join(cob['estilos_com_regra'])}\n"
         f"  - Estilos sem treino ({len(cob['estilos_sem_regra'])}): {', '.join(cob['estilos_sem_regra']) or 'Nenhum'}\n"
-        f"  - Estilos exibidos no index.html sem treino: {', '.join(cob['estilos_html_sem_treino']) or 'Nenhum'}\n\n"
+        f"  - Estilos exibidos na interface sem treino: {', '.join(cob['estilos_html_sem_treino']) or 'Nenhum'}\n\n"
         f"{'='*78}\n"
         f"2. PRIVACIDADE (LGPD) E SEGURANÇA — RESUMO QUANTITATIVO\n"
         f"{'='*78}\n"

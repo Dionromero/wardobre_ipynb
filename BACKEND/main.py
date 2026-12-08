@@ -1,7 +1,7 @@
 """Ponto de entrada do servidor.
 
-Desenvolvimento:  python main.py
-Produção:         gunicorn "main:app" -b 0.0.0.0:5000
+Desenvolvimento:  python main.py      (servidor do Flask, recarrega ao salvar)
+Produção:         gunicorn main:app   (configuração em gunicorn.conf.py)
 """
 from app import config, create_app
 

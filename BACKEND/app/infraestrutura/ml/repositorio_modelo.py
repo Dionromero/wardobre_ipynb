@@ -3,7 +3,7 @@ from pathlib import Path
 
 import joblib
 
-from app.infraestrutura.ml.arvores import ArvoresEstilista
+from app.infraestrutura.ml.arvores import VERSAO, ArvoresEstilista
 
 
 class RepositorioModeloJoblib:
@@ -17,6 +17,8 @@ class RepositorioModeloJoblib:
         modelo = joblib.load(self.caminho)
         if not isinstance(modelo, ArvoresEstilista):
             raise TypeError(f"{self.caminho} não contém um ArvoresEstilista (modelo de versão antiga?).")
+        if getattr(modelo, "versao", 1) != VERSAO:
+            raise TypeError(f"{self.caminho} é da versão {getattr(modelo, 'versao', 1)} do modelo; a atual é {VERSAO}.")
         return modelo
 
     def salvar(self, modelo: ArvoresEstilista) -> None:

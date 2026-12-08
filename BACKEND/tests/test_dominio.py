@@ -34,8 +34,29 @@ def test_catalogo_cobre_todos_os_estilos_generos_e_climas():
     assert cobertura_catalogo() == []
 
 
-def test_catalogo_nao_restringe_por_genero():
-    assert all(p.unissex for p in CATALOGO.values())
+FEMININAS = {nome for nome, p in CATALOGO.items() if p.generos == ("F",)}
+
+
+def test_catalogo_tem_pecas_femininas_e_unissex():
+    assert {"Saia Mídi", "Minissaia", "Blusa de Seda", "Top Cropped"} <= FEMININAS
+    assert {"Camisa Social", "Calça Social", "Jeans Reto", "Blazer"}.isdisjoint(FEMININAS)
+
+
+@pytest.mark.parametrize("estilo", ESTILOS)
+@pytest.mark.parametrize("temp", [-5, 12, 18, 30])
+def test_masculino_nunca_tem_peca_feminina_entre_as_validas(estilo, temp):
+    validas = pecas_validas(Cenario(temp, "male", estilo))
+    assert FEMININAS.isdisjoint(p for parte in ("cima", "baixo", "casaco") for p in validas[parte])
+
+
+def test_unissex_pode_receber_qualquer_peca():
+    assert "Saia Mídi" in pecas_validas(Cenario(25, "unisex", "Formal"))["baixo"]
+    assert "Saia Mídi" in pecas_validas(Cenario(25, "female", "Formal"))["baixo"]
+
+
+def test_toda_peca_tem_tecido_aquecimento_e_formalidade():
+    for p in CATALOGO.values():
+        assert p.tecido and 1 <= p.aquecimento <= 5 and 1 <= p.formalidade <= 5, p.nome
 
 
 def test_pecas_por_parte_casaco_aceita_nada():

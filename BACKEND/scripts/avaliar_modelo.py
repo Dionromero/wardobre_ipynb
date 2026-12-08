@@ -38,6 +38,7 @@ from app.config import EVIDENCIAS_DIR  # noqa: E402
 from app.dominio.vestuario import ESTILOS, GENEROS, TEMP_MAX, TEMP_MIN, Cenario, peca_valida, pecas_validas  # noqa: E402
 from app.infraestrutura.ml.arvores import (  # noqa: E402
     FEATURES,
+    FEATURES_POR_PARTE,
     MAX_DEPTH,
     MIN_SAMPLES_LEAF,
     PARTES,
@@ -178,7 +179,7 @@ def plotar_importancia_features(modelo: Estilista, caminho_png: str, top: int = 
     """Quais entradas a árvore mais usou para decidir (feature_importances_)."""
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
     for ax, (parte, arvore) in zip(axes, modelo.arvores.items()):
-        imp = pd.Series(arvore.feature_importances_, index=FEATURES).sort_values(ascending=True).tail(top)
+        imp = pd.Series(arvore.feature_importances_, index=FEATURES_POR_PARTE[parte]).sort_values(ascending=True).tail(top)
         ax.barh(imp.index, imp.values * 100, color="#2563eb")
         ax.set_title(f"Árvore {parte.capitalize()}", fontweight="bold")
         ax.set_xlabel("Importância (%)")
@@ -527,11 +528,13 @@ def main() -> None:
         f"Faixa de temperatura do treino: {TEMP_MIN}°C a {TEMP_MAX}°C (mesma faixa aceita pela API)\n"
         f"Combinações únicas (temp, gênero, estilo): {cenarios_unicos}\n"
         f"Estilos presentes no treino ({len(estilos_treinados)}/{len(ESTILOS)}): {', '.join(estilos_treinados)}\n"
-        f"Entradas (features): {len(FEATURES)} — temperatura + {len(GENEROS)} gêneros + {len(ESTILOS)} estilos (one-hot)\n"
+        f"Entradas (features): {len(FEATURES)} — temperatura + {len(GENEROS)} gêneros + {len(ESTILOS)} estilos (one-hot);\n"
+        f"árvores encadeadas: a de baixo recebe +3 (aquecimento, formalidade e jeans da peça de cima) e a do casaco +6\n"
         f"\nNOTA IMPORTANTE SOBRE ACURÁCIA EXATA vs. ADEQUAÇÃO AO CATÁLOGO:\n"
-        f"Quando uma combinação possui 2+ peças válidas (ex.: Casual a 12°C aceita Moletom Hoodie ou Jaqueta Jeans),\n"
-        f"app/infraestrutura/ml/treino.py sorteia uma aleatoriamente (50%/50%). Logo, a acurácia exata contra o rótulo sorteado\n"
-        f"penaliza escolhas igualmente corretas. Por isso reportamos ambas as métricas.\n"
+        f"Quando um cenário aceita vários looks, app/infraestrutura/ml/treino.py sorteia o look do gabarito com chance\n"
+        f"proporcional à pontuação de estilismo (app/dominio/vestuario/estilismo.py): o melhor sai quase sempre, e looks\n"
+        f"quase tão bons aparecem às vezes. A acurácia exata contra o rótulo sorteado penaliza esses looks igualmente\n"
+        f"bons. Por isso reportamos também a adequação ao catálogo.\n"
         f"\nVALIDAÇÃO EM TODOS OS CENÁRIOS (Experimento 4): {taxa_todos*100:.2f}% dos {n_cenarios_total} looks possíveis "
         f"respeitam o catálogo de regras ({len(falhas_todos)} peças inválidas).\n"
     )

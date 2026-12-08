@@ -5,11 +5,14 @@ Em vez de baixar o dataset inteiro (~5 GB, 20 mil fotos), o script:
      pública datasets-server.huggingface.co, em páginas de 100, sem baixar imagens.
   2. Para cada peça do catálogo e cada gênero, escolhe as fotos cuja descrição corresponde
      à peça (ex.: "pleated" para Saia Plissada), usando app/infraestrutura/imagens/categorias.py.
-  3. Baixa só essas fotos, reduz para 480 px de largura (JPEG) e grava o índice.
+     Entre elas, garante fotos com a cara de cada estilo da peça (a saia mídi lisa de crepe
+     para o Formal, a estampada para o Vintage), usando app/infraestrutura/imagens/visual.py.
+  3. Baixa só essas fotos, reduz para 480 px de largura (JPEG) e grava o índice, com os estilos
+     com que cada foto combina.
 
 Uso (a partir da pasta BACKEND):
-    python scripts/baixar_fotos.py                 # 4 fotos por peça e gênero (~15-25 MB)
-    python scripts/baixar_fotos.py --por-peca 8
+    python scripts/baixar_fotos.py                 # 2 fotos por estilo, mínimo de 4 por peça e gênero (~25 MB)
+    python scripts/baixar_fotos.py --por-estilo 3 --por-peca 6
     python scripts/baixar_fotos.py --saida /outra/pasta
     python scripts/baixar_fotos.py --atualizar-indice   # relê o dataset (o índice fica salvo em data/.indice-dataset)
 """
@@ -35,6 +38,7 @@ from app import config  # noqa: E402
 from app.dominio.vestuario import CATALOGO  # noqa: E402
 from app.infraestrutura.imagens.cache_local import NOME_INDICE  # noqa: E402
 from app.infraestrutura.imagens.categorias import BUSCA_POR_PECA  # noqa: E402
+from app.infraestrutura.imagens.visual import afinidade, combina, estilos_da_foto  # noqa: E402
 
 DATASET = "deadprogram/clothes-with-class"
 API_ROWS = "https://datasets-server.huggingface.co/rows"
@@ -96,12 +100,13 @@ def indexar_dataset(pasta_cache: str) -> list[dict]:
     return linhas
 
 
-def escolher_fotos(linhas: list[dict], por_peca: int, seed: int) -> dict[tuple[str, str], list[dict]]:
+def escolher_fotos(linhas: list[dict], por_peca: int, por_estilo: int, seed: int) -> dict[tuple[str, str], list[dict]]:
     """{(peça, gênero): [linhas escolhidas]}.
 
     Regras: só fotos cuja descrição corresponde à peça, das mais fortes para as mais fracas
-    (ver BuscaFoto.forca). Se um gênero não tiver nenhuma, fica vazio e o app usa as do outro
-    gênero. Só quando NENHUM gênero tem foto correspondente, usa fotos genéricas da categoria.
+    (ver BuscaFoto.forca). Cada estilo da peça ganha até `por_estilo` fotos que servem para
+    ele (ver _selecionar). Se um gênero não tiver nenhuma, fica vazio: o app usa a do outro
+    gênero só se a peça for unissex no catálogo (nunca saia no look masculino). Só quando NENHUM gênero tem foto correspondente, usa fotos genéricas da categoria.
     Fotos repetidas no dataset (mesma descrição) e já usadas por outra peça são evitadas.
     """
     rng = random.Random(seed)
@@ -127,12 +132,37 @@ def escolher_fotos(linhas: list[dict], por_peca: int, seed: int) -> dict[tuple[s
             if algum_corresponde:
                 lista = sorted((l for l in lista if busca.descricao_corresponde(l["descricao"])),
                                key=lambda l: busca.forca(l["descricao"]))  # sort estável: mantém o sorteio
-            selecao = [l for l in lista if l["descricao"] not in usadas][:por_peca]
+            livres = [l for l in lista if l["descricao"] not in usadas]
+            selecao = _selecionar(livres, busca, CATALOGO[peca].estilos, por_peca, por_estilo)
             for l in selecao:
                 usadas.add(l["descricao"])
                 l.setdefault("corresponde", {})[peca] = busca.descricao_corresponde(l["descricao"])
             escolhas[(peca, genero)] = selecao
     return escolhas
+
+
+def _selecionar(lista: list[dict], busca, estilos: tuple[str, ...], por_peca: int, por_estilo: int) -> list[dict]:
+    """Em rodadas, dá a cada estilo da peça uma foto que serve para ele (até `por_estilo`): com a
+    cara do estilo quando o dataset tem (ver estilos_da_foto), a que mais corresponde à peça e,
+    entre essas, a que mais tem a cara do estilo. Uma foto lisa costuma servir a vários estilos.
+    Depois completa até `por_peca` com as que servem a mais estilos. `lista` já vem sorteada:
+    empates ficam com o sorteio."""
+    def forca(l):
+        f = busca.forca(l["descricao"])
+        return len(busca.palavras) if f is None else f
+
+    descricoes = [l["descricao"] for l in lista]
+    serve = {id(l): set(estilos_da_foto(l["descricao"], estilos, descricoes)) for l in lista}
+    selecao = []
+    for rodada in range(por_estilo):
+        for estilo in estilos:
+            if sum(estilo in serve[id(l)] for l in selecao) > rodada:
+                continue
+            opcoes = [l for l in lista if l not in selecao and estilo in serve[id(l)]]
+            if opcoes:
+                selecao.append(min(opcoes, key=lambda l: (forca(l), -afinidade(l["descricao"], estilo))))
+    resto = sorted((l for l in lista if l not in selecao), key=lambda l: (forca(l), -len(serve[id(l)])))
+    return selecao + resto[:max(0, por_peca - len(selecao))]
 
 
 def _slug(texto: str) -> str:
@@ -141,13 +171,13 @@ def _slug(texto: str) -> str:
 
 
 def _baixar(tarefa) -> tuple[str, str, str | None]:
-    peca, genero, linha, destino, relativo = tarefa
+    peca, genero, linha, destino, foto = tarefa
     try:
         img = Image.open(io.BytesIO(_get(linha["src"]).content)).convert("RGB")
         if img.width > LARGURA:
             img = img.resize((LARGURA, round(img.height * LARGURA / img.width)), Image.LANCZOS)
         img.save(destino, "JPEG", quality=82, optimize=True, progressive=True)
-        return peca, genero, relativo
+        return peca, genero, foto
     except Exception as e:
         print(f"    ⚠ {peca} ({genero}): {e}")
         return peca, genero, None
@@ -155,7 +185,8 @@ def _baixar(tarefa) -> tuple[str, str, str | None]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--por-peca", type=int, default=4, help="Fotos por peça e gênero (padrão: 4)")
+    parser.add_argument("--por-peca", type=int, default=4, help="Mínimo de fotos por peça e gênero (padrão: 4)")
+    parser.add_argument("--por-estilo", type=int, default=2, help="Fotos por estilo da peça, em cada gênero (padrão: 2)")
     parser.add_argument("--saida", default=str(config.FOTOS_DIR), help="Pasta do cache (padrão: data/fotos)")
     parser.add_argument("--threads", type=int, default=4, help="Downloads de fotos em paralelo")
     parser.add_argument("--seed", type=int, default=42)
@@ -173,7 +204,7 @@ def main() -> None:
     if args.atualizar_indice:
         shutil.rmtree(pasta_cache, ignore_errors=True)
     linhas = indexar_dataset(pasta_cache)
-    escolhas = escolher_fotos(linhas, args.por_peca, args.seed)
+    escolhas = escolher_fotos(linhas, args.por_peca, args.por_estilo, args.seed)
 
     # Monta numa pasta temporária e só troca no fim: um download interrompido não estraga o cache atual.
     temporaria = saida + ".baixando"
@@ -181,18 +212,22 @@ def main() -> None:
     tarefas, creditos = [], []
     for (peca, genero), selecao in escolhas.items():
         os.makedirs(os.path.join(temporaria, _slug(peca)), exist_ok=True)
+        descricoes = [l["descricao"] for l in selecao]
         for n, linha in enumerate(selecao, 1):
             relativo = f"{_slug(peca)}/{genero}_{n}.jpg"
-            tarefas.append((peca, genero, linha, os.path.join(temporaria, relativo), relativo))
+            estilos = estilos_da_foto(linha["descricao"], CATALOGO[peca].estilos, descricoes)
+            foto = {"arquivo": relativo, "estilos": estilos}
+            tarefas.append((peca, genero, linha, os.path.join(temporaria, relativo), foto))
             creditos.append({"arquivo": relativo, "peca": peca, "genero": genero, "linha_dataset": linha["indice"],
-                             "descricao": linha["descricao"], "corresponde_a_descricao": linha["corresponde"][peca]})
+                             "descricao": linha["descricao"], "corresponde_a_descricao": linha["corresponde"][peca],
+                             "estilos": estilos})
 
-    print(f"2/3 Baixando {len(tarefas)} fotos ({args.por_peca} por peça e gênero)...")
+    print(f"2/3 Baixando {len(tarefas)} fotos ({args.por_estilo} por estilo, mínimo de {args.por_peca} por peça e gênero)...")
     indice = defaultdict(lambda: defaultdict(list))
     with ThreadPoolExecutor(args.threads) as pool:
-        for i, (peca, genero, relativo) in enumerate(pool.map(_baixar, tarefas), 1):
-            if relativo:
-                indice[peca][genero].append(relativo)
+        for i, (peca, genero, foto) in enumerate(pool.map(_baixar, tarefas), 1):
+            if foto:
+                indice[peca][genero].append(foto)
             if i % 100 == 0 or i == len(tarefas):
                 print(f"    {i}/{len(tarefas)}")
 
@@ -207,13 +242,16 @@ def main() -> None:
     tamanho = sum(os.path.getsize(os.path.join(d, a)) for d, _, arqs in os.walk(saida) for a in arqs)
     print(f"\nPronto em {time.time() - inicio:.0f}s: {sum(len(g) for p in indice.values() for g in p.values())} fotos, "
           f"{tamanho / 1e6:.1f} MB em {saida}")
-    print("Peça                 corresponde à descrição (homem / mulher)")
+    print("Peça                 corresponde à descrição (homem / mulher)   estilos sem foto que combine")
     for peca in BUSCA_POR_PECA:
-        partes = []
+        partes, faltam = [], []
         for genero in GENEROS:
             sel = escolhas[(peca, genero)]
             partes.append(f"{sum(l['corresponde'][peca] for l in sel)}/{len(sel)}" if sel else "—")
-        print(f"  {peca:20} {partes[0]:>5} / {partes[1]}")
+            if sel:
+                faltam += [f"{e} ({genero})" for e in CATALOGO[peca].estilos
+                           if not any(combina(l["descricao"], e) for l in sel)]
+        print(f"  {peca:20} {partes[0]:>5} / {partes[1]:<5}{'':28}{', '.join(faltam)}")
 
 
 if __name__ == "__main__":
