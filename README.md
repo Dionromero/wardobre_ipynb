@@ -72,8 +72,8 @@ FRONTEND/                          # Vite + TypeScript + Tailwind (consome a API
 ```bash
 cd BACKEND
 python -m venv .venv
-.venv/bin/pip install -r requirements.txt
-cp .env.example .env          # preencha API_KEY
+.venv/bin/pip install -r requirements-dev.txt   # API + scripts e testes (só a API: requirements.txt)
+cp .env.example .env          # preencha WEATHERAPI_KEY (ou API_KEY)
 .venv/bin/python scripts/baixar_fotos.py   # uma vez: fotos das peças (~13 MB, ver abaixo)
 .venv/bin/python main.py      # desenvolvimento: http://127.0.0.1:5000 (recarrega ao salvar)
 .venv/bin/gunicorn main:app   # produção: mesma porta, sem modo debug
@@ -100,7 +100,6 @@ npm run dev                   # http://localhost:5173
 Outros comandos (a partir de `BACKEND/`):
 
 ```bash
-.venv/bin/pip install -r requirements-dev.txt  # uma vez, para os testes
 .venv/bin/python -m pytest                    # testes automatizados (~5 s)
 .venv/bin/python scripts/treinar_modelo.py    # retreina o modelo (--sem-votos: só o catálogo)
 .venv/bin/python scripts/baixar_fotos.py       # refaz o cache de fotos (--por-estilo N, --por-peca N, --atualizar-indice)
@@ -108,3 +107,24 @@ Outros comandos (a partir de `BACKEND/`):
 .venv/bin/python scripts/visualizar_arvore.py  # figuras + regras da árvore (para os slides)
 .venv/bin/python scripts/avaliar_etica_seguranca.py
 ```
+
+## Deploy na Vercel
+
+Publicado em dois projetos da Vercel:
+
+| Projeto | Pasta | Endereço |
+|---|---|---|
+| `wardrobe-ia` (site, Vite) | `FRONTEND/` | https://wardrobe-ia.vercel.app |
+| `wardrobe-ia-api` (API, Flask) | `BACKEND/` | https://wardrobe-ia-api.vercel.app |
+
+Para publicar de novo, rode a partir de cada pasta (precisa de `npx vercel login` uma vez):
+
+```bash
+cd BACKEND  && npx vercel deploy --prod   # API
+cd FRONTEND && npx vercel deploy --prod   # site
+```
+
+- **API:** `BACKEND/vercel.json` declara o Flask (`main:app`), `.python-version` fixa o Python 3.14 e o `requirements.txt` tem só o que a API usa (a função da Vercel tem limite de 500 MB). O `.vercelignore` deixa `.env`, `.venv`, testes, scripts e votos locais fora do upload; as fotos de `data/fotos/` sobem junto (rode `scripts/baixar_fotos.py` antes do 1º deploy).
+- **Variáveis da API na Vercel:** `WEATHERAPI_KEY`, `MODEL_PATH=/tmp/estilista_arvore.joblib`, `FEEDBACK_PATH=/tmp/feedback.csv`, `USAR_DATASET_IMAGENS=0` e `FLASK_DEBUG=0`. Na Vercel só `/tmp` aceita escrita: a API treina o modelo na 1ª requisição (~3 s) e o guarda lá.
+- **Variável do site:** `VITE_API_URL=https://wardrobe-ia-api.vercel.app`, lida no build.
+- **Limite:** a API roda como função serverless, então votos 👍/👎, o modelo retreinado e as roupas cadastradas ficam só na memória e no `/tmp` da instância e se perdem quando ela é reciclada. Para guardar de vez, seria preciso um banco de dados (ou rodar a API num servidor contínuo com o Gunicorn).

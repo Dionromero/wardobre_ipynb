@@ -1,0 +1,157 @@
+# Testa a API e o site em todo push/PR e, a cada push na main, publica os dois na Vercel.
+#
+# Os projetos da Vercel não estão ligados ao GitHub: o deploy sai daqui, pela CLI, porque as
+# fotos das peças (BACKEND/data/fotos) não estão no Git e precisam ir junto no upload da API.
+# Elas ficam no cache do Actions; quando o cache some (7 dias sem uso) ou o script/catálogo muda,
+# o job baixa de novo com scripts/baixar_fotos.py.
+#
+# Segredo necessário (Settings > Secrets and variables > Actions): VERCEL_TOKEN.
+name: CI e deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # PR: só vale a execução mais recente. main: deploys em fila, nunca cancelados no meio.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  VERCEL_CLI: vercel@68
+  VERCEL_ORG_ID: team_cIg3iFIr4oFBYPghTRFSayBF
+
+jobs:
+  testes-api:
+    name: Testes da API
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: BACKEND
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: BACKEND/.python-version
+          cache: pip
+          cache-dependency-path: BACKEND/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  build-site:
+    name: Build do site
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: FRONTEND
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: FRONTEND/package-lock.json
+      - run: npm ci
+      - run: npm run build # inclui o tsc --noEmit
+
+  deploy-api:
+    name: Deploy da API
+    needs: testes-api
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: producao-api
+      url: https://wardrobe-ia-api.vercel.app
+    defaults:
+      run:
+        working-directory: BACKEND
+    env:
+      VERCEL_PROJECT_ID: prj_BuCGPKbUuwJJhNVkmHHcj3n5RNML
+      FOTOS_CHAVE: fotos-v1-${{ hashFiles('BACKEND/scripts/baixar_fotos.py', 'BACKEND/app/dominio/**', 'BACKEND/app/infraestrutura/imagens/**') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restaurar fotos do cache
+        id: fotos
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            BACKEND/data/fotos
+            BACKEND/data/.indice-dataset
+          key: ${{ env.FOTOS_CHAVE }}
+          # Um cache antigo ainda traz o texto do dataset: o script só baixa as fotos de novo.
+          restore-keys: fotos-v1-
+
+      - uses: actions/setup-python@v5
+        if: steps.fotos.outputs.cache-hit != 'true'
+        with:
+          python-version-file: BACKEND/.python-version
+          cache: pip
+          cache-dependency-path: BACKEND/requirements*.txt
+
+      - name: Baixar fotos das peças
+        if: steps.fotos.outputs.cache-hit != 'true'
+        run: |
+          pip install -r requirements-dev.txt
+          python scripts/baixar_fotos.py
+
+      - name: Guardar fotos no cache
+        if: steps.fotos.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            BACKEND/data/fotos
+            BACKEND/data/.indice-dataset
+          key: ${{ env.FOTOS_CHAVE }}
+
+      - name: Conferir fotos
+        run: |
+          test -s data/fotos/indice.json
+          echo "$(find data/fotos -name '*.jpg' | wc -l) fotos, $(du -sh data/fotos | cut -f1)"
+
+      - name: Publicar na Vercel (produção)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo "::error::Falta o segredo VERCEL_TOKEN no repositório"; exit 1; }
+          npx --yes "$VERCEL_CLI" deploy --prod --yes --token "$VERCEL_TOKEN"
+
+      - name: Testar a API publicada
+        run: |
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://wardrobe-ia-api.vercel.app/ > /dev/null
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://wardrobe-ia-api.vercel.app/fotos/indice.json > /dev/null
+
+  deploy-site:
+    name: Deploy do site
+    # Depois da API, para o site novo nunca chamar uma API antiga.
+    needs: [build-site, deploy-api]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: producao-site
+      url: https://wardrobe-ia.vercel.app
+    defaults:
+      run:
+        working-directory: FRONTEND
+    env:
+      VERCEL_PROJECT_ID: prj_mvvaWoaN7HZ4m6wp7wsdrrLwUERV
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # O build roda na Vercel, com VITE_API_URL das variáveis do projeto.
+      - name: Publicar na Vercel (produção)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo "::error::Falta o segredo VERCEL_TOKEN no repositório"; exit 1; }
+          npx --yes "$VERCEL_CLI" deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Testar o site publicado
+        run: curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://wardrobe-ia.vercel.app/ > /dev/null
