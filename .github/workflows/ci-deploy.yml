@@ -35,8 +35,8 @@ jobs:
       run:
         working-directory: BACKEND
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version-file: BACKEND/.python-version
           cache: pip
@@ -51,8 +51,8 @@ jobs:
       run:
         working-directory: FRONTEND
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -73,22 +73,22 @@ jobs:
         working-directory: BACKEND
     env:
       VERCEL_PROJECT_ID: prj_BuCGPKbUuwJJhNVkmHHcj3n5RNML
-      FOTOS_CHAVE: fotos-v1-${{ hashFiles('BACKEND/scripts/baixar_fotos.py', 'BACKEND/app/dominio/**', 'BACKEND/app/infraestrutura/imagens/**') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Restaurar fotos do cache
         id: fotos
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             BACKEND/data/fotos
             BACKEND/data/.indice-dataset
-          key: ${{ env.FOTOS_CHAVE }}
+          # hashFiles() só funciona dentro dos passos (no env do job o workflow é recusado).
+          key: fotos-v1-${{ hashFiles('BACKEND/scripts/baixar_fotos.py', 'BACKEND/app/dominio/**', 'BACKEND/app/infraestrutura/imagens/**') }}
           # Um cache antigo ainda traz o texto do dataset: o script só baixa as fotos de novo.
           restore-keys: fotos-v1-
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.fotos.outputs.cache-hit != 'true'
         with:
           python-version-file: BACKEND/.python-version
@@ -103,12 +103,12 @@ jobs:
 
       - name: Guardar fotos no cache
         if: steps.fotos.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             BACKEND/data/fotos
             BACKEND/data/.indice-dataset
-          key: ${{ env.FOTOS_CHAVE }}
+          key: ${{ steps.fotos.outputs.cache-primary-key }}
 
       - name: Conferir fotos
         run: |
@@ -142,8 +142,8 @@ jobs:
     env:
       VERCEL_PROJECT_ID: prj_mvvaWoaN7HZ4m6wp7wsdrrLwUERV
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       # O build roda na Vercel, com VITE_API_URL das variáveis do projeto.

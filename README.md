@@ -117,7 +117,9 @@ Publicado em dois projetos da Vercel:
 | `wardrobe-ia` (site, Vite) | `FRONTEND/` | https://wardrobe-ia.vercel.app |
 | `wardrobe-ia-api` (API, Flask) | `BACKEND/` | https://wardrobe-ia-api.vercel.app |
 
-Para publicar de novo, rode a partir de cada pasta (precisa de `npx vercel login` uma vez):
+**Automático:** o workflow `.github/workflows/ci-deploy.yml` roda os testes da API e o build do site em todo PR e push; a cada push na `main` ele publica a API e depois o site (precisa do segredo `VERCEL_TOKEN` no repositório). As fotos das peças ficam no cache do GitHub Actions e só são baixadas de novo quando o cache expira ou o catálogo muda. Também dá para disparar à mão em *Actions > CI e deploy > Run workflow*.
+
+**Manual:** rode a partir de cada pasta (precisa de `npx vercel login` uma vez):
 
 ```bash
 cd BACKEND  && npx vercel deploy --prod   # API
